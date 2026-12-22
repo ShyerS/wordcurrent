@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WordCurrent</title>
+<meta name="claude:search" content="WordCurrent, an app for people who stutter, built around a painted river map. You set up your name and age, take diagnostic tests that break dams on the river, and get lessons placed on streams with real-life challenges. Plays like a cozy game world map.">
+<meta name="theme-color" content="#0E4D54">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE: friendly, calm, never childish
+   IDEA: a phone app whose home is a painted river you travel down
+   PICTURE: the river map itself; tests and lessons slide over it
+   COLOUR and TYPE: pine #0E4D54, jade #00B28F, gold #F2B705 on sea mist; Baloo 2 + Nunito
+   LAYOUT: fills the whole window. Phone: about 1 tile across. Laptop: the full 3-tile width of the map,
+           same tile size, with the map's edge colours filling any space at the sides */
+:root{color-scheme:light dark;--bg:light-dark(#eef4ef,#121614);--mist:#F2FAF8;--pine:#0E4D54;--jade:#00B28F;--teal:#0E7C98;--gold:#F2B705;--ink:#18322f;--soft:#5d726f;--card:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);font:16px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center;overflow:hidden}
+button{font:inherit;color:inherit}
+.phone{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:var(--mist)}
+.scr{position:absolute;inset:0;display:none}
+.scr.on{display:block}
+/* ---------- onboarding ---------- */
+.onb{background:linear-gradient(180deg,#1C5D4C 0%,#0E7C98 100%);color:#fff;display:none;flex-direction:column;padding:calc(56px + env(safe-area-inset-top)) max(26px,calc(50% - 250px)) calc(34px + env(safe-area-inset-bottom))}
+.onb.on{display:flex}
+.logo{font:800 40px/1 "Baloo 2";letter-spacing:-.5px}.logo span{color:#8ff0dc}
+.onb h2{font:800 30px/1.1 "Baloo 2";margin:26px 0 8px;text-wrap:balance}
+.onb p{margin:0;color:#d8f3ee;font-size:17px}
+.onb .grow{flex:1}
+.big{width:100%;min-height:58px;border:0;border-radius:18px;background:var(--gold);color:#2a1e00;font:800 21px "Baloo 2";cursor:pointer;box-shadow:0 7px 0 #c58f00}
+.big:active{transform:translateY(3px);box-shadow:0 4px 0 #c58f00}
+.big:disabled{opacity:.45}
+.field{width:100%;margin-top:22px;font:700 22px Nunito;padding:16px 18px;border-radius:16px;border:2px solid #ffffff55;background:#ffffff1f;color:#fff;outline:none}
+.field::placeholder{color:#ffffff88}.field:focus{border-color:#fff}
+.ages{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:22px}
+.ages button{min-height:52px;border-radius:14px;border:2px solid #ffffff44;background:#ffffff18;color:#fff;font:800 19px "Baloo 2";cursor:pointer}
+.ages button.sel{background:#fff;color:var(--pine);border-color:#fff}
+.wave{position:absolute;left:0;right:0;bottom:0;height:120px;opacity:.25;pointer-events:none;z-index:0}
+.onb>*:not(.wave){position:relative;z-index:1}
+/* ---------- map ---------- */
+.vp{position:absolute;inset:0;overflow:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background-color:#cfe0b4;background-image:linear-gradient(90deg,rgba(0,0,0,.08),transparent calc(50% - 585px),transparent calc(50% + 585px),rgba(0,0,0,.08)),url(tiles/fade-l.webp),url(tiles/fade-r.webp),url(tiles/edge-l.webp),url(tiles/edge-r.webp);background-repeat:no-repeat;background-position:0 0,calc(50% - 705px) 0,calc(50% + 705px) 0,left top,right top;background-size:100% 1950px,240px 1950px,240px 1950px,50% 1950px,50% 1950px;background-attachment:local}
+.over .vp{background-image:none}
+.vp::-webkit-scrollbar{display:none}
+.map{position:relative;width:1170px;height:1950px;margin:0 auto;transform-origin:0 0}
+.tiles{display:grid;grid-template-columns:repeat(3,390px);grid-template-rows:repeat(5,390px)}
+.tiles img{display:block;width:390px;height:390px;user-select:none;-webkit-user-drag:none}
+.over .vp{overflow:hidden}.over .map{cursor:zoom-in}
+.mk{position:absolute;transform:translate(-50%,-50%)}
+.lake{background:#fff8e8f2;color:var(--pine);font:800 14px/1 "Baloo 2";padding:8px 13px;border-radius:999px;border:2px solid #8a5a32;box-shadow:0 3px 8px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
+.dam{display:flex;align-items:center;gap:6px;pointer-events:none}
+.logs{width:56px;height:13px;border-radius:5px;background:repeating-linear-gradient(90deg,#9c7a55 0 11px,#7d5c3b 11px 13px);border:2px solid #4e3620;box-shadow:0 2px 4px rgba(0,0,0,.35);transition:all .5s}
+.dam.open .logs{width:20px;transform:rotate(-30deg) translateX(-26px)}
+.dam .logs2{width:20px;height:13px;border-radius:5px;background:#9c7a55;border:2px solid #4e3620;display:none;transform:rotate(25deg) translateX(10px)}
+.dam.open .logs2{display:block}
+.dtag{background:#4e3620e6;color:#fff3dd;font:700 11px/1 "Baloo 2";padding:4px 7px;border-radius:6px;white-space:nowrap}
+.splash{position:absolute;width:90px;height:90px;border-radius:50%;border:4px solid #e9fbff;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none}
+.splash.go{animation:spl 1s ease-out}
+@keyframes spl{0%{opacity:1;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
+.diag{display:flex;align-items:center;gap:8px;border:0;background:var(--gold);color:#2a1e00;font:800 14px "Baloo 2";padding:10px 15px;border-radius:999px;box-shadow:0 4px 0 #c58f00,0 0 0 6px #ffd65a66;cursor:pointer;animation:pulse 1.6s ease-in-out infinite;white-space:nowrap;min-height:44px}
+@keyframes pulse{50%{box-shadow:0 4px 0 #c58f00,0 0 0 12px #ffd65a22}}
+.pond{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:0;cursor:pointer}
+.pond .dot{width:32px;height:32px;border-radius:50%;background:#fff8e8;border:3px solid #8a5a32;box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center;font:800 14px "Baloo 2";color:#5a3a1c}
+.pond .nm{background:#fff8e8f2;color:var(--pine);font:800 12px/1 "Baloo 2";padding:5px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.25);white-space:nowrap}
+.pond.locked{opacity:.75}.pond.locked .dot{background:#e9e2d2}
+.pond.done .dot{background:var(--jade);color:#fff;border-color:#0b7a62}
+.pond.glow .dot{box-shadow:0 0 0 4px #ffd65a99,0 0 20px 8px #ffd65acc}
+.hud{position:absolute;z-index:6;transition:opacity .25s}
+.chip{top:calc(12px + env(safe-area-inset-top));left:12px;background:#fff8e8f2;border:2px solid var(--pine);border-radius:14px;padding:6px 12px;font:800 13px "Baloo 2";color:var(--pine);cursor:pointer;min-height:42px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.chip i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#c9c2b4;margin-right:7px;vertical-align:1px}
+.chip.live i{background:var(--gold);box-shadow:0 0 8px 2px #ffd65a}
+.who{top:calc(12px + env(safe-area-inset-top));right:12px;background:#0E4D54e6;color:#fff;border-radius:14px;padding:6px 12px;font:800 13px "Baloo 2";min-height:42px;display:flex;align-items:center;gap:6px;border:0;cursor:pointer}
+.panel{top:calc(62px + env(safe-area-inset-top));left:12px;right:12px;max-width:420px;max-height:60%;overflow:auto;background:#fff8e8fa;border-radius:16px;padding:12px 14px;color:var(--pine);box-shadow:0 10px 28px rgba(0,0,0,.28);display:none}
+.panel.on{display:block}
+.panel h3{font:800 17px/1.2 "Baloo 2";margin:0 0 6px}
+.panel .it{padding:9px 0;border-top:1px solid #eadfc6;font-size:14px}
+.panel .it b{display:block;font-family:"Baloo 2";font-size:15px}
+.panel .pk{display:inline-block;background:#fff0bf;color:#6a4b00;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:800;margin:3px 4px 0 0}
+.panel .muted{color:#6d6352;font-size:14px}
+.panel .reset{margin-top:10px;border:2px solid #b4462f;color:#b4462f;background:none;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer;min-height:44px}
+.zoom{right:14px;bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:18px;border:0;background:var(--gold);cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.3);display:grid;place-items:center}
+.zoom svg{width:28px;height:28px}
+.hint{left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0E4D54ee;color:#fff;font:800 13px "Baloo 2";padding:9px 15px;border-radius:999px;opacity:0;pointer-events:none;white-space:nowrap}
+.over .hint{opacity:1}.over .chip,.over .panel,.over .who,.over .sheet{opacity:0;pointer-events:none}
+.sheet{left:12px;right:80px;bottom:calc(16px + env(safe-area-inset-bottom));background:#fff8e8fa;border-radius:16px;padding:12px 14px;box-shadow:0 10px 28px rgba(0,0,0,.3);display:flex;align-items:center;gap:10px;transform:translateY(calc(100% + 60px));visibility:hidden;transition:transform .3s,visibility .3s}
+.sheet.on{transform:none;visibility:visible}
+.sheet b{font:800 16px/1.1 "Baloo 2";color:var(--pine);display:block}.sheet small{color:#6d6352;font-size:12.5px;line-height:1.3;display:block}
+.sheet button{margin-left:auto;flex:none;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--gold);font:800 14px "Baloo 2";color:#2a1e00;cursor:pointer}
+.sheet button[hidden]{display:none}
+@media (min-width:700px){.sheet{left:50%;right:auto;width:540px;margin-left:-270px}}
+.toast{left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-20px);background:var(--pine);color:#fff;font:800 14px/1.3 "Baloo 2";padding:10px 16px;border-radius:14px;opacity:0;pointer-events:none;transition:all .3s;width:max-content;max-width:86%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* ---------- full screens over the map (tests, lessons) ---------- */
+.full{position:absolute;inset:0;background:var(--mist);z-index:20;display:none;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) max(20px,calc(50% - 280px)) calc(22px + env(safe-area-inset-bottom))}
+.full.on{display:flex;animation:up .3s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.top{display:flex;align-items:center;gap:10px}
+.x{width:44px;height:44px;border-radius:12px;border:0;background:#e2ece9;color:var(--pine);font:800 20px/1 Nunito;cursor:pointer;flex:none}
+.bar{flex:1;height:12px;border-radius:999px;background:#dbe7e4;overflow:hidden}.bar i{display:block;height:100%;background:var(--jade);border-radius:999px;transition:width .3s}
+.kick{font:800 13px "Baloo 2";color:var(--teal);margin-top:20px;text-transform:none}
+.q{font:800 24px/1.2 "Baloo 2";color:var(--pine);margin:4px 0 6px;text-wrap:balance}
+.qh{color:var(--soft);font-size:15px;margin:0 0 12px}
+.opts{display:flex;flex-direction:column;gap:9px;overflow:auto;padding-bottom:6px;flex:1}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;border:2px solid #d6e4e0;background:#fff;border-radius:16px;padding:12px 14px;min-height:54px;font:700 16px/1.3 Nunito;color:var(--ink);cursor:pointer}
+.opt .l{flex:none;width:30px;height:30px;border-radius:9px;background:#e8f2ef;color:var(--pine);font:800 15px/30px "Baloo 2";text-align:center}
+.opt.sel{border-color:var(--jade);background:#e6f8f2}.opt.sel .l{background:var(--jade);color:#fff}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.scale .opt{justify-content:center;padding:0;font:800 20px "Baloo 2"}
+.scale .opt.ns{grid-column:span 5;font:700 16px Nunito}
+.foot{padding-top:12px}
+.intro p{color:var(--soft);font-size:17px;margin:8px 0 0}
+.res{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.res div{background:#fff;border:2px solid #d6e4e0;border-radius:14px;padding:11px 14px;font-weight:700}
+.res small{display:block;color:var(--soft);font-weight:600}
+.lesson-body{flex:1;overflow:auto;margin-top:14px}
+.lesson-body p{font-size:17px}
+.card{background:#fff;border:2px solid #d6e4e0;border-radius:16px;padding:14px;margin-top:12px}
+.card b{font:800 16px "Baloo 2";color:var(--pine)}
+
+/* ---------- flows, challenge stars, challenges screen ---------- */
+.flow{position:absolute;inset:0;width:1170px;height:1950px;pointer-events:none;overflow:visible}
+.flow .g1{fill:none;stroke:#ffffff;stroke-opacity:.35;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+.flow .g2{fill:none;stroke:#ffffff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:3 17;animation:flow 1.1s linear infinite}
+.flow .c1{fill:none;stroke:#ffd65a;stroke-opacity:.45;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.flow .c2{fill:none;stroke:#fff3b0;stroke-width:4;stroke-linecap:round;stroke-dasharray:2 14;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-40}}
+.cstar{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;cursor:pointer;padding:0}
+.cstar .s{width:38px;height:38px;border-radius:50%;background:var(--gold);border:3px solid #fff8e8;box-shadow:0 0 0 4px #ffd65a88,0 0 18px 6px #ffd65acc;display:grid;place-items:center;animation:pulse2 1.6s ease-in-out infinite}
+.cstar .s svg{width:20px;height:20px}
+.cstar .t{background:#fff8e8f2;color:#6a4b00;font:800 11px/1 "Baloo 2";padding:4px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+@keyframes pulse2{50%{transform:scale(1.1)}}
+.dam{pointer-events:auto;cursor:pointer;border:0;background:none;padding:0}
+.ptsbar{height:10px;border-radius:999px;background:#e4ece9;overflow:hidden;margin-top:8px}.ptsbar i{display:block;height:100%;background:linear-gradient(90deg,var(--jade),var(--gold))}
+.lv{font:800 15px "Baloo 2";color:var(--teal);margin:16px 0 6px}
+.row{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #d6e4e0;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.row.pk{border-color:#f2cf55;background:#fffbea}
+.row .tx{flex:1;font-weight:700;line-height:1.25}.row .tx small{display:block;color:#8a6a00;font-weight:800;font-size:12px}
+.row .dots{display:flex;gap:4px}.row .dots i{width:9px;height:9px;border-radius:50%;background:#dbe5e2}.row .dots i.on{background:var(--gold)}
+.row button{flex:none;min-height:44px;padding:0 12px;border:0;border-radius:11px;background:var(--jade);color:#fff;font:800 14px "Baloo 2";cursor:pointer}
+.row button:disabled{background:#c9d6d2}
+.locked-l2{color:var(--soft);font-size:14px;background:#eef4f2;border-radius:12px;padding:10px 12px}
+.confetti{position:absolute;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(900px) rotate(540deg);opacity:.2}}
+.cmp{display:grid;grid-template-columns:1fr auto;gap:4px 12px;background:#fff;border:2px solid #d6e4e0;border-radius:14px;padding:12px 14px;margin-top:10px;font-weight:700}
+.cmp span:nth-child(even){text-align:right;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+
+  <!-- onboarding -->
+  <section class="scr onb" id="o1">
+    <div class="logo">Word<span>Current</span></div>
+    <h2>For people who stutter</h2>
+    <p>Let's make talking easier, together.</p>
+    <div class="grow"></div>
+    <p style="margin-bottom:22px">Your progress saves on this phone. No email or password needed.</p>
+    <button class="big" data-go="o2">Get started</button>
+    <svg class="wave" viewBox="0 0 390 120" preserveAspectRatio="none"><path d="M0 50 Q50 25 100 50 T200 50 T300 50 T390 50 V120 H0Z" fill="#fff"/></svg>
+  </section>
+  <section class="scr onb" id="o2">
+    <div class="logo">Word<span>Current</span></div>
+    <h2>Here's how it works</h2>
+    <p>You travel down a river. Short check-ins break open the dams. Each one fills new streams with lessons picked for you, and every lesson comes with real-life challenges.</p>
+    <div class="grow"></div>
+    <button class="big" data-go="o3">Sounds good</button>
+  </section>
+  <section class="scr onb" id="o3">
+    <div class="logo">Word<span>Current</span></div>
+    <h2>What should we call you?</h2>
+    <input class="field" id="nameIn" maxlength="24" autocomplete="given-name" placeholder="Your first name">
+    <div class="grow"></div>
+    <button class="big" id="nameGo" disabled>Next</button>
+  </section>
+  <section class="scr onb" id="o4">
+    <div class="logo">Word<span>Current</span></div>
+    <h2>How old are you?</h2>
+    <div class="ages" id="ages"></div>
+    <div class="grow"></div>
+    <button class="big" id="ageGo" disabled>Start my river</button>
+  </section>
+
+  <!-- map -->
+  <section class="scr" id="mapScr">
+    <div class="vp" id="vp"><div class="map" id="map"><div class="tiles" id="tiles"></div><svg class="flow" id="flow" viewBox="0 0 1170 1950"></svg><div id="marks"></div></div></div>
+    <button class="hud chip" id="chip"><i></i><span id="chipT">Active challenges · 0</span></button>
+    <button class="hud who" id="who" aria-label="Your profile"></button>
+    <div class="hud panel" id="panel"></div>
+    <div class="hud sheet" id="sheet"><div><b id="sT"></b><small id="sS"></small></div><button id="sGo">Start</button></div>
+    <button class="hud zoom" id="zoom" aria-label="Zoom out to the whole river"><svg viewBox="0 0 24 24" fill="none" stroke="#2a1e00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button>
+    <div class="hud hint">Tap anywhere to jump there</div>
+    <div class="hud toast" id="toast"></div>
+  </section>
+
+  <!-- diagnostic test -->
+  <section class="full" id="test"></section>
+  <!-- lesson (content comes in the next piece) -->
+  <section class="full" id="lesson"></section>
+  <!-- challenges for one lesson -->
+  <section class="full" id="chal"></section>
+  <div class="confetti" id="confetti"></div>
+</div>
+
+<script src="content.js"></script>
+<script src="layout.js"></script>
+<script>{
+/* ================= map layout (measured on the painted tiles) ================= */
+const K=0.975, W=1170, H=1950;
+const SLOTS=[ /* lesson streams, top to bottom; sec = the dam they sit below */
+ {n:1,sec:1,x:318,y:455},{n:2,sec:1,x:880,y:533},
+ {n:3,sec:2,x:840,y:822},{n:4,sec:2,x:305,y:905},
+ {n:5,sec:3,x:305,y:1108},{n:6,sec:3,x:858,y:1127},
+ {n:7,sec:4,x:862,y:1348},{n:8,sec:4,x:305,y:1430},
+ {n:9,sec:5,x:310,y:1645}].map(s=>({...s,x:s.x*K,y:s.y*K}));
+const DAMS=[{n:1,x:580,y:388},{n:2,x:585,y:650},{n:3,x:582,y:992},{n:4,x:588,y:1252},{n:5,x:600,y:1532}].map(d=>({...d,x:d.x*K,y:d.y*K}));
+const LAKE={x:600*K,y:232*K};
+
+/* ================= saved state ================= */
+const KEY='wordcurrent.v1';
+const fresh=()=>({name:'',age:null,onboarded:false,answers:{},history:{},taken:{},testsDone:[],slots:{},done:{},picks:{},logs:{},points:0,anchor:{lake:1}});
+let S=fresh();
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(fresh(),JSON.parse(raw));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+
+/* ================= rules ================= */
+const damOpen=n=>S.testsDone.includes(n);
+const slotOf=id=>{for(const k in S.slots)if(S.slots[k]===id)return SLOTS[k-1];return null;};
+const sectionLessons=s=>SLOTS.filter(x=>x.sec===s&&S.slots[x.n]).map(x=>S.slots[x.n]);
+const logCount=id=>Object.values(S.logs[id]||{}).reduce((a,b)=>a+b,0);
+const l1Count=id=>Object.entries(S.logs[id]||{}).filter(([k])=>SCENARIOS[k].level===1).reduce((a,[,v])=>a+v,0);
+/* a section is cleared when it has no lessons, or one of its lessons is done AND has a challenge logged */
+const cleared=s=>{const ls=sectionLessons(s);return !ls.length||ls.some(id=>S.done[id]&&logCount(id)>0);};
+function nextTest(){
+  for(let n=1;n<=5;n++){
+    if(damOpen(n))continue;
+    if(n===1||(damOpen(n-1)&&cleared(n-1)))return n;
+    return null;
+  }
+  return null;
+}
+const round1Done=()=>S.testsDone.length===5&&cleared(5);
+function nextRetake(){ /* Round 2, 3...: the first test that has been taken the fewest times */
+  if(!round1Done())return null;
+  const t=n=>S.taken[n]||1, min=Math.min(...[1,2,3,4,5].map(t));
+  const n=[1,2,3,4,5].find(n=>t(n)===min);
+  return {n,round:min+1};
+}
+const ans=(t,q)=>{const a=(S.answers[t]||{})[q];return a==null?[]:[].concat(a);};
+function score(id){let p=0;for(const [t,q,list] of LESSONS[id].triggers){if(ans(t,q).some(a=>list.includes(a)))p++;}return p;}
+function place(id,fromSec){
+  const free=SLOTS.filter(s=>!S.slots[s.n]);
+  const slot=free.find(s=>s.sec>=fromSec)||free[free.length-1];
+  if(slot)S.slots[slot.n]=id;
+  return slot;
+}
+const assigned=id=>!!slotOf(id);
+function assignFor(t){
+  const added=[];
+  const cands=Object.keys(LESSONS).filter(id=>!assigned(id)&&LESSONS[id].triggers.some(tr=>tr[0]===t))
+    .map(id=>({id,p:score(id),r:Math.random()})).filter(c=>c.p>0).sort((a,b)=>b.p-a.p||a.r-b.r);
+  for(const c of cands){const s=place(c.id,t);if(s)added.push({id:c.id,slot:s});}
+  if(t===5&&!assigned('sorry')&&score('sorry')>0){const s=place('sorry',5);if(s)added.push({id:'sorry',slot:s});}
+  if(t===4){
+    S.picks={};
+    for(const pk of TEST4_PICKS){
+      if(!ans(4,pk.q).some(a=>pk.a.includes(a)))continue;
+      let target=pk.lessons.find(id=>assigned(id));
+      if(!target){const d4=DAMS[3].y;target=Object.values(S.slots).sort((a,b)=>Math.abs(slotOf(a).y-d4)-Math.abs(slotOf(b).y-d4))[0];}
+      if(target)S.picks[target]=[...new Set([...(S.picks[target]||[]),...pk.scen])];
+    }
+  }
+  return added;
+}
+
+/* ================= helpers ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));}
+let tt;function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),4500);}
+function confetti(){const c=$('confetti'),cols=['#F2B705','#00B28F','#0E7C98','#ff8fb3','#ffffff'];let h='';
+  for(let i=0;i<46;i++)h+='<i style="left:'+(Math.random()*100)+'%;background:'+cols[i%5]+';animation-delay:'+(Math.random()*.35).toFixed(2)+'s;transform:rotate('+(Math.random()*180|0)+'deg)"></i>';
+  c.innerHTML=h;setTimeout(()=>c.innerHTML='',2200);}
+
+/* ================= onboarding ================= */
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+$('nameIn').addEventListener('input',e=>$('nameGo').disabled=!e.target.value.trim());
+$('nameGo').addEventListener('click',()=>{S.name=$('nameIn').value.trim();save();show('o4');});
+$('ages').innerHTML=Array.from({length:15},(_,i)=>i+5).map(a=>'<button data-a="'+a+'">'+(a===19?'19+':a)+'</button>').join('');
+$('ages').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.age=+b.dataset.a;
+  $('ages').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));$('ageGo').disabled=false;});
+$('ageGo').addEventListener('click',()=>{S.onboarded=true;save();openMap(true);});
+
+/* ================= guiding flow along the painted river ================= */
+const R=GEO.R;
+const near=(pts,p)=>{let bi=0,bd=1e12;pts.forEach((q,i)=>{const d=(q[0]-p.x)**2+(q[1]-p.y)**2;if(d<bd){bd=d;bi=i;}});return bi;};
+const rSlice=(a,b)=>a<=b?R.slice(a,b+1):R.slice(b,a+1).reverse();
+const Lpath=n=>GEO.L[n-1];             /* river -> pond */
+const Cpath=n=>GEO.C[n-1];             /* pond -> side channel */
+const damIdx=n=>near(R,DAMS[n-1]);
+/* where the guide starts: the last place you were */
+function originIdx(){const a=S.anchor||{};if(a.pond)return {pre:Lpath(a.pond).slice().reverse(),i:near(R,{x:Lpath(a.pond)[0][0],y:Lpath(a.pond)[0][1]})};
+  if(a.dam)return {pre:[],i:damIdx(a.dam)};return {pre:[],i:0};}
+function routeTo(t){
+  const o=originIdx();
+  if(t.dam){return o.pre.concat(rSlice(o.i,damIdx(t.dam)));}
+  if(t.pond){const L=Lpath(t.pond);if(S.anchor&&S.anchor.pond===t.pond)return null;
+    return o.pre.concat(rSlice(o.i,near(R,{x:L[0][0],y:L[0][1]}))).concat(L);}
+  if(t.chal){if(S.anchor&&S.anchor.pond===t.chal)return Cpath(t.chal);
+    const L=Lpath(t.chal);return o.pre.concat(rSlice(o.i,near(R,{x:L[0][0],y:L[0][1]}))).concat(L).concat(Cpath(t.chal));}
+  return null;
+}
+/* the one next step the guide points at */
+function guideTarget(){
+  const nt=nextTest();if(nt)return {dam:nt};
+  const open=[1,2,3,4,5].filter(damOpen);const s=Math.max(0,...open);
+  if(s&&!cleared(s)){
+    const ls=sectionLessons(s);
+    const doneL=ls.filter(id=>S.done[id]);
+    if(!doneL.length){const id=ls[0];return {pond:slotOf(id).n};}
+    return {chal:slotOf(doneL[doneL.length-1]).n};
+  }
+  const rt=nextRetake();if(rt)return {dam:rt.n,retake:true};
+  return null;
+}
+const dPath=pts=>{if(!pts||pts.length<2)return '';let d='M'+pts[0][0]+','+pts[0][1];
+  for(let i=1;i<pts.length-1;i++){const m=[(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2];d+=' Q'+pts[i][0]+','+pts[i][1]+' '+m[0]+','+m[1];}
+  const l=pts[pts.length-1];return d+' L'+l[0]+','+l[1];};
+function drawFlows(){
+  let h='';
+  Object.keys(S.done).filter(id=>S.done[id]&&assigned(id)).forEach(id=>{const d=dPath(Cpath(slotOf(id).n));h+='<path class="c1" d="'+d+'"/><path class="c2" d="'+d+'"/>';});
+  const g=guideTarget();const route=g&&routeTo(g);
+  if(route){const d=dPath(route);h+='<path class="g1" d="'+d+'"/><path class="g2" d="'+d+'"/>';}
+  $('flow').innerHTML=h;
+  return g;
+}
+
+/* ================= map ================= */
+const tiles=$('tiles');
+['A1','B1','C1','A2','B2','C2','A3','B3','C3','A4','B4','C4','A5','B5','C5'].forEach(t=>{const im=new Image();im.src='tiles/'+t+'.webp';im.alt='';im.decoding='async';tiles.appendChild(im);});
+const vp=$('vp'),map=$('map'),phone=$('phone'),sheet=$('sheet');
+const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1L3.2 9.2l6.1-.8z" fill="#fff" stroke="#8a6400" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+function render(){
+  const g=drawFlows();
+  const nt=nextTest(),rt=nextRetake();
+  let h='<button class="mk lake" id="lakeBtn" style="left:'+LAKE.x+'px;top:'+LAKE.y+'px">Lily Pad Lake · practice</button>';
+  DAMS.forEach(d=>{
+    const open=damOpen(d.n);
+    h+='<button class="mk dam'+(open?' open':'')+'" id="dam'+d.n+'" data-dam="'+d.n+'" style="left:'+(d.x+40)+'px;top:'+d.y+'px" aria-label="Diagnostic '+d.n+'"><span class="logs"></span><span class="logs2"></span><span class="dtag">Diagnostic '+d.n+(open?' ✓':'')+'</span></button>';
+    h+='<div class="splash" id="spl'+d.n+'" style="left:'+d.x+'px;top:'+d.y+'px"></div>';
+    if(nt===d.n)h+='<button class="mk diag" data-test="'+d.n+'" style="left:'+(d.x+20)+'px;top:'+(d.y-46)+'px">Take Diagnostic '+d.n+' →</button>';
+    else if(!nt&&rt&&rt.n===d.n&&g&&g.retake)h+='<button class="mk diag" data-test="'+d.n+'" style="left:'+(d.x+20)+'px;top:'+(d.y-46)+'px">Round '+rt.round+': retake Diagnostic '+d.n+' →</button>';
+  });
+  SLOTS.forEach(s=>{
+    const id=S.slots[s.n];if(!id)return; /* unassigned streams stay plain scenery */
+    const lock=!damOpen(s.sec),dn=S.done[id];
+    h+='<button class="mk pond'+(lock?' locked':'')+(dn?' done glow':'')+'" data-id="'+id+'" style="left:'+s.x+'px;top:'+(s.y+16)+'px"><span class="dot">'+(dn?'✓':lock?'🔒':s.n)+'</span><span class="nm">'+esc(LESSONS[id].name)+'</span></button>';
+    if(dn){const c=GEO.chal[s.n-1];h+='<button class="mk cstar" data-chal="'+id+'" style="left:'+c[0]+'px;top:'+c[1]+'px" aria-label="'+esc(LESSONS[id].name)+' challenges"><span class="s">'+STAR+'</span><span class="t">Challenges'+(logCount(id)?' · '+logCount(id):'')+'</span></button>';}
+  });
+  $('marks').innerHTML=h;
+  const live=Object.keys(S.done).filter(id=>S.done[id]);
+  $('chipT').textContent='Challenges · '+S.points+' pts';
+  $('chip').classList.toggle('live',live.length>0);
+  $('who').textContent=(S.name||'You').slice(0,12);
+}
+function focusOn(x,y,smooth){vp.scrollTo({left:Math.max(0,x-vp.clientWidth/2),top:Math.max(0,y-vp.clientHeight/2),behavior:smooth?'smooth':'auto'});}
+function targetPoint(g){if(!g)return null;if(g.dam)return DAMS[g.dam-1];if(g.pond)return SLOTS[g.pond-1];if(g.chal){const c=GEO.chal[g.chal-1];return {x:c[0],y:c[1]};}return null;}
+function openMap(first){
+  show('mapScr');render();
+  requestAnimationFrame(()=>{
+    if(first)focusOn(LAKE.x,LAKE.y+140,false);
+    else{const p=targetPoint(guideTarget());p?focusOn(p.x,p.y,false):focusOn(DAMS[4].x,DAMS[4].y,false);}
+  });
+}
+function breakDam(n,added,retake){
+  S.anchor={dam:n};save();render();
+  const d=DAMS[n-1];focusOn(d.x,d.y+140,true);
+  if(!retake){const el=$('dam'+n);if(el){el.classList.remove('open');setTimeout(()=>{el.classList.add('open');$('spl'+n).classList.add('go');},650);}}
+  const tail=n<5?' Follow the glowing current: finish one lesson and one of its challenges to open Diagnostic '+(n+1)+'.':' Follow the current to finish this last stretch.';
+  setTimeout(()=>toast((added.length?'New on your river: '+added.map(a=>LESSONS[a.id].name).join(', ')+'.':retake?'Retake saved.':'Dam '+n+' is open.')+(retake?'':tail)),1300);
+}
+map.addEventListener('click',e=>{
+  if(phone.classList.contains('over')){e.stopPropagation();zoomIn(e.clientX,e.clientY);return;}
+  const tb=e.target.closest('[data-test]');if(tb){openTest(+tb.dataset.test);return;}
+  const cs=e.target.closest('[data-chal]');if(cs){openChal(cs.dataset.chal);return;}
+  if(e.target.closest('#lakeBtn')){toast('Practice sets come in the next update.');return;}
+  const db=e.target.closest('[data-dam]');
+  if(db){const n=+db.dataset.dam;
+    if(damOpen(n)){$('sT').textContent='Diagnostic '+n;$('sS').textContent='Taken '+(S.taken[n]||1)+(S.taken[n]>1?' times':' time')+'. Answers change as you grow.';$('sGo').hidden=false;$('sGo').textContent='Retake';$('sGo').dataset.act='retake';$('sGo').dataset.n=n;sheet.classList.add('on');}
+    return;}
+  const pb=e.target.closest('.pond');
+  if(pb){const id=pb.dataset.id,s=slotOf(id);
+    $('sT').textContent=LESSONS[id].name;$('sGo').dataset.act='lesson';$('sGo').dataset.id=id;
+    if(!damOpen(s.sec)){$('sS').textContent='Opens when Dam '+s.sec+' breaks.';$('sGo').hidden=true;}
+    else{$('sS').textContent=S.done[id]?'Done. Your challenges are on the gold stream.':'Lesson';$('sGo').hidden=false;$('sGo').textContent=S.done[id]?'Review':'Start';}
+    sheet.classList.add('on');return;}
+  sheet.classList.remove('on');$('panel').classList.remove('on');
+});
+$('sGo').addEventListener('click',()=>{const b=$('sGo');if(b.dataset.act==='retake')openTest(+b.dataset.n,true);else openLesson(b.dataset.id);});
+$('chip').addEventListener('click',()=>{
+  const p=$('panel');
+  const live=Object.keys(S.done).filter(id=>S.done[id]);
+  let h='<h3>Active challenges · '+S.points+' pts</h3><div class="ptsbar"><i style="width:'+Math.min(100,S.points/60*100)+'%"></i></div>';
+  if(!live.length)h+='<p class="muted" style="margin-top:8px">Finish a lesson and its challenges appear on a gold stream next to it.</p>';
+  live.forEach(id=>{
+    const picks=(S.picks[id]||[]);
+    h+='<div class="it" data-open="'+id+'" style="cursor:pointer"><b>'+esc(LESSONS[id].name)+' ›</b>'+esc(LESSONS[id].action)+'<br>'+
+      picks.slice(0,2).map(k=>'<span class="pk">Picked for you: '+esc(SCENARIOS[k].text)+'</span>').join('')+
+      '<span class="pk">'+logCount(id)+' done</span></div>';
+  });
+  p.innerHTML=h;p.classList.toggle('on');sheet.classList.remove('on');
+  p.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>{p.classList.remove('on');openChal(el.dataset.open);});
+});
+$('who').addEventListener('click',()=>{
+  const p=$('panel');
+  p.innerHTML='<h3>'+esc(S.name||'You')+(S.age?', '+(S.age===19?'19+':S.age):'')+'</h3><p class="muted">Diagnostics done: '+S.testsDone.length+' of 5 · Lessons done: '+Object.values(S.done).filter(Boolean).length+' · '+S.points+' challenge points</p><p class="muted">Tap any broken dam to retake that diagnostic.</p><button class="reset" id="resetBtn">Start over (clears progress)</button><p class="muted" id="resetQ" hidden>Tap again to confirm.</p>';
+  p.classList.toggle('on');sheet.classList.remove('on');
+  let armed=false;$('resetBtn').addEventListener('click',()=>{if(!armed){armed=true;$('resetQ').hidden=false;return;}
+    S=fresh();save();p.classList.remove('on');$('nameIn').value='';$('nameGo').disabled=true;$('ageGo').disabled=true;show('o1');});
+});
+
+/* zoom out / in */
+let over=false,busy=false,scale=1;const ease='transform .6s cubic-bezier(.3,.7,.3,1)';
+function zoomOut(){if(over||busy)return;busy=true;sheet.classList.remove('on');$('panel').classList.remove('on');
+  const sl=vp.scrollLeft,st=vp.scrollTop,off=map.offsetLeft;map.style.transition='none';map.style.transform='translate('+(-sl)+'px,'+(-st)+'px)';
+  phone.classList.add('over');vp.scrollLeft=0;vp.scrollTop=0;scale=Math.min(vp.clientWidth/W,vp.clientHeight/H);
+  const tx=(vp.clientWidth-W*scale)/2-off,ty=(vp.clientHeight-H*scale)/2;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{map.style.transition=ease;map.style.transform='translate('+tx+'px,'+ty+'px) scale('+scale+')';}));
+  setTimeout(()=>{busy=false;over=true;},620);}
+function zoomIn(cx,cy){if(!over||busy)return;busy=true;const r=map.getBoundingClientRect();
+  const x=(cx-r.left)/scale,y=(cy-r.top)/scale,vw=vp.clientWidth,vh=vp.clientHeight;
+  const sl=Math.max(0,Math.min(W-vw,x-vw/2)),st=Math.max(0,Math.min(H-vh,y-vh/2));
+  map.style.transition=ease;map.style.transform='translate('+(-sl)+'px,'+(-st)+'px)';phone.classList.remove('over');
+  setTimeout(()=>{map.style.transition='none';map.style.transform='none';vp.scrollLeft=sl;vp.scrollTop=st;busy=false;over=false;},620);}
+$('zoom').addEventListener('click',()=>{if(over){const r=vp.getBoundingClientRect();zoomIn(r.left+r.width/2,r.top+r.height/2);}else zoomOut();});
+let drag=null;
+vp.addEventListener('pointerdown',e=>{if(over||e.pointerType!=='mouse'||e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,sl:vp.scrollLeft,st:vp.scrollTop};});
+window.addEventListener('pointermove',e=>{if(!drag)return;vp.scrollLeft=drag.sl-(e.clientX-drag.x);vp.scrollTop=drag.st-(e.clientY-drag.y);});
+window.addEventListener('pointerup',()=>drag=null);
+
+/* ================= diagnostic tests (first time and retakes) ================= */
+let T=null,qi=-1,draft={},isRetake=false;
+function openTest(n,retake){T=TESTS.find(t=>t.n===n);isRetake=!!(retake||damOpen(n));qi=-1;draft={};$('panel').classList.remove('on');sheet.classList.remove('on');drawTest();$('test').classList.add('on');}
+function drawTest(){
+  const el=$('test'),total=T.questions.length;
+  if(qi<0){
+    el.innerHTML='<div class="top"><button class="x" id="tX" aria-label="Close">✕</button></div><div class="intro"><div class="kick">Diagnostic '+T.n+' of 5'+(isRetake?' · Retake':'')+'</div><div class="q" style="font-size:30px">'+esc(T.title)+'</div><p>'+esc(isRetake?'Things change as you practice. Answer for how it feels now, not last time.':T.intro)+'</p><p>'+total+' quick questions. If you are not sure, "Not sure" is always a fine answer.</p></div><div style="flex:1"></div><button class="big" id="tGo">Let\'s go</button>';
+    $('tGo').onclick=()=>{qi=0;drawTest();};$('tX').onclick=closeTest;return;
+  }
+  if(qi>=total){finishTest();return;}
+  const Q=T.questions[qi],cur=[].concat(draft[Q.n]??[]);
+  let opts;
+  if(Q.scale) opts='<div class="scale">'+Q.opts.map(o=>'<button class="opt'+(o[0]==='N'?' ns':'')+(cur.includes(o[0])?' sel':'')+'" data-v="'+o[0]+'">'+esc(o[1])+'</button>').join('')+'</div>';
+  else opts=Q.opts.map(o=>'<button class="opt'+(cur.includes(o[0])?' sel':'')+'" data-v="'+o[0]+'"><span class="l">'+o[0]+'</span><span>'+esc(o[1])+'</span></button>').join('');
+  el.innerHTML='<div class="top"><button class="x" id="tB" aria-label="Back">←</button><div class="bar"><i style="width:'+(qi/total*100)+'%"></i></div><button class="x" id="tX" aria-label="Close">✕</button></div>'+
+    '<div class="kick">Diagnostic '+T.n+' · Question '+(qi+1)+' of '+total+'</div><div class="q">'+esc(Q.q)+'</div>'+
+    (Q.multi?'<p class="qh">Pick as many as you want.</p>':Q.note?'<p class="qh">'+esc(Q.note)+'</p>':'<p class="qh"></p>')+
+    '<div class="opts">'+opts+'</div>'+(Q.multi?'<div class="foot"><button class="big" id="tN"'+(cur.length?'':' disabled')+'>Next</button></div>':'');
+  $('tB').onclick=()=>{qi--;drawTest();};$('tX').onclick=closeTest;
+  el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const v=b.dataset.v;
+    if(Q.multi){const s=new Set([].concat(draft[Q.n]||[]));s.has(v)?s.delete(v):s.add(v);draft[Q.n]=[...s];b.classList.toggle('sel');$('tN').disabled=!s.size;}
+    else{draft[Q.n]=v;el.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));setTimeout(()=>{qi++;drawTest();},220);}
+  });
+  if(Q.multi)$('tN').onclick=()=>{qi++;drawTest();};
+}
+function closeTest(){$('test').classList.remove('on');}
+const one=(a,t,q)=>{const v=(a||{})[q];return v==null?null:[].concat(v)[0];};
+function finishTest(){
+  const n=T.n,prev=S.answers[n];
+  if(prev){(S.history[n]=S.history[n]||[]).push(prev);}
+  S.answers[n]=draft;S.taken[n]=(S.taken[n]||0)+1;
+  if(!damOpen(n))S.testsDone.push(n);
+  const added=assignFor(n);
+  save();
+  const el=$('test');
+  let list=added.map(a=>'<div>'+esc(LESSONS[a.id].name)+'<small>'+(a.slot.sec===n?'Right below this dam':damOpen(a.slot.sec)?'On an open stream further down':'Waiting further down the river, past Dam '+a.slot.sec)+'</small></div>').join('');
+  if(n===4)list+=Object.entries(S.picks).map(([id,sc])=>'<div>Challenges picked for '+esc(LESSONS[id].name)+'<small>'+sc.map(k=>esc(SCENARIOS[k].text)).join(' · ')+'</small></div>').join('');
+  let cmp='';
+  if(n===5&&prev){
+    const lab={A:'A lot',B:'Sometimes',C:'Not very often',D:'Never',E:'Not sure'};
+    const tell={A:'Lots of people',B:'A few people',C:'One person',D:'Nobody',E:'Not sure'};
+    const row=(t,a,b)=>'<span>'+t+'</span><span>'+esc(a??'–')+' → '+esc(b??'–')+'</span>';
+    cmp='<div class="cmp">'+row('Bothers me (1 to 10)',one(prev,5,4)==='N'?'Not sure':one(prev,5,4),one(draft,5,4)==='N'?'Not sure':one(draft,5,4))+
+      row('Feels like my fault',lab[one(prev,5,2)],lab[one(draft,5,2)])+row('Think about it a lot',lab[one(prev,5,3)],lab[one(draft,5,3)])+row('People I have told',tell[one(prev,5,6)],tell[one(draft,5,6)])+'</div>';
+  }
+  if(!list&&!cmp)list='<div>Nothing new this time<small>'+(n===5?'This check-in helps you see how far you\'ve come. Retake it later to compare.':'Your river keeps flowing.')+'</small></div>';
+  el.innerHTML='<div class="top"><div class="bar"><i style="width:100%"></i></div></div><div class="kick">Diagnostic '+n+(isRetake?' retake':'')+' done</div><div class="q" style="font-size:30px">Nice work, '+esc(S.name||'friend')+'!</div><p class="qh" style="font-size:16px">'+(cmp?'Here\'s how things changed since last time:':'Here\'s what this opened up:')+'</p>'+cmp+'<div class="res">'+list+'</div><div style="flex:1"></div><button class="big" id="tDone">'+(isRetake?'Back to the river':'Break the dam')+'</button>';
+  $('tDone').onclick=()=>{closeTest();breakDam(n,added,isRetake);};
+}
+
+/* ================= lessons (placeholder until the lesson piece) ================= */
+function openLesson(id){
+  const L=LESSONS[id],el=$('lesson');sheet.classList.remove('on');
+  el.innerHTML='<div class="top"><button class="x" id="lX" aria-label="Close">✕</button></div><div class="kick">Lesson</div><div class="q" style="font-size:30px">'+esc(L.name)+'</div>'+
+   '<div class="lesson-body"><p>The full lesson pages get added in the next piece.</p><div class="card"><b>Your challenge</b><br>'+esc(L.action)+'</div>'+
+   ((S.picks[id]||[]).length?'<div class="card"><b>Picked for you from Diagnostic 4</b><br>'+S.picks[id].map(k=>esc(SCENARIOS[k].text)).join('<br>')+'</div>':'')+
+   '</div><button class="big" id="lDone">'+(S.done[id]?'Close':'Finish lesson')+'</button>';
+  $('lX').onclick=()=>el.classList.remove('on');
+  $('lDone').onclick=()=>{
+    const first=!S.done[id];S.done[id]=true;S.anchor={pond:slotOf(id).n};save();el.classList.remove('on');render();
+    if(first){toast('Lesson done! Its challenges just appeared on the gold stream. Follow the current.');const c=GEO.chal[slotOf(id).n-1];setTimeout(()=>focusOn(c[0],c[1],true),500);}
+  };
+  el.classList.add('on');
+}
+
+/* ================= challenges for one lesson ================= */
+function openChal(id){
+  const L=LESSONS[id],el=$('chal'),picks=S.picks[id]||[],logs=S.logs[id]||{};
+  sheet.classList.remove('on');$('panel').classList.remove('on');
+  const l2open=l1Count(id)>=3;
+  const ord=k=>(picks.includes(k)?0:1);
+  const row=k=>{const c=logs[k]||0,sc=SCENARIOS[k];return '<div class="row'+(picks.includes(k)?' pk':'')+'"><div class="tx">'+esc(sc.text)+(picks.includes(k)?'<small>Picked for you</small>':'')+'</div><div class="dots">'+[0,1,2].map(i=>'<i class="'+(i<c?'on':'')+'"></i>').join('')+'</div><button data-k="'+k+'"'+(c>=3?' disabled':'')+'>'+(c>=3?'Done':'I did it')+'</button></div>';};
+  const l1=Object.keys(SCENARIOS).filter(k=>SCENARIOS[k].level===1).sort((a,b)=>ord(a)-ord(b));
+  const l2=Object.keys(SCENARIOS).filter(k=>SCENARIOS[k].level===2).sort((a,b)=>ord(a)-ord(b));
+  el.innerHTML='<div class="top"><button class="x" id="cX" aria-label="Close">✕</button><div style="flex:1;text-align:right;font:800 15px \'Baloo 2\';color:var(--pine)">'+S.points+' pts</div></div>'+
+    '<div class="kick">Challenges</div><div class="q">'+esc(L.name)+'</div><p class="qh" style="font-size:16px">'+esc(L.action)+'. Stuttering while you do it still counts. That\'s the whole point.</p>'+
+    '<div style="flex:1;overflow:auto">'+
+    '<div class="lv">Level 1 · everyday · 1 point each</div>'+l1.map(row).join('')+
+    '<div class="lv">Level 2 · bigger · 3 points each</div>'+(l2open?l2.map(row).join(''):'<div class="locked-l2">Do 3 Level 1 challenges to open Level 2 ('+l1Count(id)+' of 3).'+(picks.some(k=>SCENARIOS[k].level===2)?' Your picks from Diagnostic 4 are waiting here.':'')+'</div>')+
+    '</div>';
+  $('cX').onclick=()=>{el.classList.remove('on');render();};
+  el.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k;S.logs[id]=S.logs[id]||{};if((S.logs[id][k]||0)>=3)return;
+    const before=nextTest();
+    S.logs[id][k]=(S.logs[id][k]||0)+1;S.points+=SCENARIOS[k].level===1?1:3;S.anchor={pond:slotOf(id).n};save();confetti();
+    const after=nextTest();
+    toast(after&&after!==before?'+'+(SCENARIOS[k].level===1?1:3)+' points! Diagnostic '+after+' is open. Follow the current.':'+'+(SCENARIOS[k].level===1?1:3)+' points! Nice work.');
+    openChal(id);
+  });
+  el.classList.add('on');
+}
+
+/* ================= start ================= */
+if(S.onboarded)openMap(false);else show('o1');
+}</script>
+<script>
+/* lets the app install on a computer or phone and open offline */
+if ('serviceWorker' in navigator && location.protocol === 'https:') { /* only on the real site, so edits show right away while testing in VS Code */
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
