@@ -1,6 +1,6 @@
 /* Offline support: keeps a copy of the app so it opens without internet.
    When you change any file, bump VERSION so devices download the new copy. */
-const VERSION = 'wordcurrent-v2';
+const VERSION = 'wordcurrent-v4';
 const FILES = [
   './', './index.html', './content.js', './layout.js', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './tiles/edge-l.webp', './tiles/edge-r.webp', './tiles/fade-l.webp', './tiles/fade-r.webp',
