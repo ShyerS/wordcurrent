@@ -1093,12 +1093,14 @@ const TESTS = [
 /* Lessons. "triggers" = which answers prescribe the lesson (test, question, answers).
    Each matching answer adds one point; higher points get an earlier stream. Ties are random. */
 const LESSONS = {
-  blocking:     {name:"Blocking",       test:1, action:"Use one of your blocking tools on a real word",
-                 triggers:[[1,1,["A","B"]],[1,4,["A","D"]],[1,5,["A","B","C","D"]],[1,7,["C"]],[1,8,["A","C","D","E"]],[1,9,["B","C"]],[1,10,["A","B","D"]]]},
-  repetitions:  {name:"Repetitions",    test:1, action:"Use one of your repetition tools on a real word",
-                 triggers:[[1,2,["A","B"]],[1,4,["B","D"]],[1,8,["B"]],[1,10,["C"]]]},
-  prolongations:{name:"Prolongations",  test:1, action:"Use one of your prolongation tools on a real word",
-                 triggers:[[1,3,["A","B"]],[1,4,["C","D"]],[1,8,["B"]]]},
+  /* Fluency techniques: one technique per lesson and stream. Diagnostic 1 scores all six
+     (see TECH_WEIGHTS) and prescribes the top 3. */
+  onset:   {name:"Easy onset",        test:1, tech:true, action:"Use easy onset on a real word in a real conversation", triggers:[]},
+  touch:   {name:"Light touch",       test:1, tech:true, action:"Use light touch on a real word in a real conversation", triggers:[]},
+  stretch: {name:"Stretchy speech",   test:1, tech:true, action:"Use stretchy speech on a real word in a real conversation", triggers:[]},
+  pullout: {name:"Pull-out",          test:1, tech:true, action:"Use a pull-out to get out of a real stutter", triggers:[]},
+  connect: {name:"Connected speech",  test:1, tech:true, action:"Use connected speech on a real sentence in a real conversation", triggers:[]},
+  chunk:   {name:"Chunk and breathe", test:1, tech:true, action:"Chunk and breathe through a real sentence in a real conversation", triggers:[]},
   secondaries:  {name:"Secondaries",    test:2, action:"Notice what your body does while you talk",
                  triggers:[[2,3,["A","B","C","D","E"]]]},
   feel:         {name:"Feel it coming", test:3, action:"When you feel a stutter coming, speak anyway",
@@ -1161,78 +1163,60 @@ const TOOLKIT_TEXT = [
 const HEADS_UP = "Heads up: some of these might feel silly or \"not like me\" at first. That's totally normal. You only need the ones that work for you.";
 
 const LESSON_PAGES = {
-  blocking: [
-    {t:"intro", body:["A block is when a word gets stuck and won't come out, even though you know what you want to say.","The good news: there are tools that help, and you're about to learn them.",HEADS_UP]},
-    {t:"tool", name:"Belly breathing",
-     what:"Gets air into your body, so your voice always has air to ride on.",
-     how:"Put a hand on your stomach and breathe in slowly so your hand pushes out. Then start talking while the air is coming back out.",
-     learn:["Breathe in, then let out a slow \"ahhh\" until you run out of air.","Breathe in, start an \"ahhh,\" and let it turn into your name.","Breathe in, and say \"I am here\" on the way out."],
-     tryit:["Say \"hello,\" \"morning,\" and \"okay,\" each on its own breath.","Now try one word that is hard for you."]},
+  onset: [
+    {t:"intro", body:["Helps when a word won't come out at all, or when a sound gets stuck and stretches.","Easy onset starts your voice softly instead of all at once.","Heads up: this might feel silly or \"not like me\" at first. That's totally normal."]},
     {t:"tool", name:"Easy onset",
-     what:"Starts your voice softly instead of all at once, which helps when nothing comes out at all.",
+     what:"Starts your voice softly instead of all at once, which helps when nothing comes out at all. A soft, relaxed start is also much easier to let go of.",
      how:"Begin the word quietly, about half as loud as normal, and get louder as the word comes out. Like a sigh that turns into talking.",
      tip:"If the soft start is hard to feel, sneak a tiny, quiet \"h\" in front of the word, like \"h‑apple.\" Make the h smaller each time until it disappears.",
      learn:["Say \"aaah,\" starting almost silent and growing louder.","Do the same with \"apple,\" \"open,\" \"easy.\"","Do it on the first word of \"Everyone is here.\""],
-     tryit:["\"always,\" \"inside,\" \"early,\" \"over\"","Now try one word that is hard for you."]},
+     tryit:["\"always,\" \"inside,\" \"early,\" \"over,\" \"summer\"","Now try one word that is hard for you."]},
+    {t:"challenge", body:["Sometime this week, use easy onset in a real conversation, on a word you think you might stutter on.","Start where it's easiest: at home, with family or a friend. When that feels okay, take it somewhere bigger: in class, or ordering food.","If you still stutter, it still counts. Using the tool is the whole challenge. Come back and tap \"I did it.\""]}
+  ],
+  touch: [
+    {t:"intro", body:["Helps when your lips or tongue press too hard and the sound gets stuck, especially on P, B, T, D and S.","Light touch keeps your mouth soft so sounds can't get trapped or held.","Heads up: this might feel silly or \"not like me\" at first. That's totally normal."]},
     {t:"tool", name:"Light touch",
-     what:"Helps with sounds made by your lips and tongue, like P, B, T, and D, by keeping them from pressing too hard.",
+     what:"Keeps your lips and tongue from pressing too hard on sounds like P, B, T, D, and S, so sounds can't get stuck or held.",
      how:"Let your lips or tongue barely touch, so soft the sound almost slips out on its own. Like touching a bubble without popping it.",
-     learn:["Say \"ball\" pressing your lips together hard on purpose. Feel how stuck that is?","Now say \"ball\" with the softest touch you can.","Say it a few more times, keeping it feather-soft."],
-     tryit:["\"paper,\" \"table,\" \"cookie,\" \"dog\"","Now try one word that is hard for you."]},
+     learn:["Say \"ball\" pressing your lips together hard on purpose. Feel how stuck that is?","Now say \"ball\" with the softest touch you can.","Try it on a hissing sound too: say the lightest, laziest \"s\" you can, then say \"soup,\" letting the word fall out."],
+     tryit:["\"paper,\" \"table,\" \"cookie,\" \"dog,\" \"soup,\" \"zoo\"","Now try one word that is hard for you."]},
+    {t:"challenge", body:["Sometime this week, use light touch in a real conversation, on a word you think you might stutter on.","Start where it's easiest: at home, with family or a friend. When that feels okay, take it somewhere bigger: in class, or ordering food.","If you still stutter, it still counts. Using the tool is the whole challenge. Come back and tap \"I did it.\""]}
+  ],
+  stretch: [
+    {t:"intro", body:["Helps when sounds bounce, like \"b‑b‑ball,\" or stretch out on their own.","With stretchy speech you stretch on purpose, so you're the one in control.","Heads up: this might feel silly or \"not like me\" at first. That's totally normal."]},
+    {t:"tool", name:"Stretchy speech",
+     what:"Turns a bounce into a smooth glide. A stretched sound can't bounce, and a stretch you're steering can't trap you.",
+     how:"Hold the first sound for about a second, smooth and relaxed, then slide into the rest of the word: \"bbbball\" instead of \"b‑b‑ball.\" You decide when the stretch ends.",
+     learn:["Stretch easy words: \"mmmoon,\" \"sssunny,\" \"aaanimal.\"","Bounce on purpose, \"b‑b‑ball,\" then say it again stretched: \"bbbball.\" Feel the difference.","Stretch a word, and this time decide exactly when to end it. You pick the moment."],
+     tryit:["\"ball,\" \"candy,\" \"summer,\" \"welcome\"","Now try one word you often bounce on or that stretches on you."]},
+    {t:"challenge", body:["Sometime this week, use stretchy speech in a real conversation, on a word you think you might stutter on.","Start where it's easiest: at home, with family or a friend. When that feels okay, take it somewhere bigger: in class, or ordering food.","If you still stutter, it still counts. Using the tool is the whole challenge. Come back and tap \"I did it.\""]}
+  ],
+  pullout: [
+    {t:"intro", body:["Stutters will still happen sometimes. A pull-out is how you get out of one while it's happening.","Instead of pushing through or stopping, you relax and slide out.","Heads up: this might feel silly or \"not like me\" at first. That's totally normal."]},
+    {t:"tool", name:"Pull-out",
+     what:"Gets you out of a stuck, bouncing, or stretched sound while it's happening, instead of pushing through it.",
+     how:"Don't stop and don't push. Relax your mouth right in the middle of the sound, let it get softer, and slide into the rest of the word: \"ca‑ca‑\" becomes \"cccandy,\" and \"sssss\" becomes \"ssss...oup.\"",
+     learn:["Stretch on purpose, \"ssssss,\" then relax and finish: \"ssss...oup.\" Feel yourself let go.","Bounce once on purpose and slide out: \"ca‑cccandy.\"","Try \"mmmm...oon\" and \"ta‑table,\" getting softer each time."],
+     tryit:["\"soup,\" \"candy,\" \"moon,\" \"table\"","Now try one word that gets stuck on you."]},
+    {t:"challenge", body:["Sometime this week, use a pull-out in a real conversation, on a word you think you might stutter on.","Start where it's easiest: at home, with family or a friend. When that feels okay, take it somewhere bigger: in class, or ordering food.","If you still stutter, it still counts. Using the tool is the whole challenge. Come back and tap \"I did it.\""]}
+  ],
+  connect: [
+    {t:"intro", body:["Helps when your voice stops and restarts on every word, which gives stutters more chances to start.","With connected speech, your words hold hands.","Heads up: this might feel silly or \"not like me\" at first. That's totally normal."]},
     {t:"tool", name:"Connected speech",
      what:"Keeps your voice running between words, so you don't have to restart it on every word.",
      how:"Say a phrase as one smooth stream, like all the words are holding hands.",
      learn:["Hum for two seconds: \"mmmm.\"","Let the hum turn into words: \"mmm‑my name is.\"","Say \"myyy naaame iiis\" as one stream, then relax it until it sounds normal."],
      tryit:["\"my name is,\" \"here we go,\" \"one more time\"","Now try a short sentence you say a lot."]},
-    {t:"toolkit"}
+    {t:"challenge", body:["Sometime this week, use connected speech in a real conversation, on a word you think you might stutter on.","Start where it's easiest: at home, with family or a friend. When that feels okay, take it somewhere bigger: in class, or ordering food.","If you still stutter, it still counts. Using the tool is the whole challenge. Come back and tap \"I did it.\""]}
   ],
-  repetitions: [
-    {t:"intro", body:["A repetition is when a sound or word bounces a few times before you can move on, like \"b‑b‑ball\" or \"I‑I‑I want.\"","It usually happens when your mouth is racing ahead, and the fix is almost always slowing down and smoothing out.",HEADS_UP]},
-    {t:"tool", name:"Stretchy speech",
-     what:"Turns the bounce into a smooth glide. A stretched sound can't bounce.",
-     how:"When you feel a bounce coming, hold the first sound for about a second and slide into the rest of the word: \"bbbball\" instead of \"b‑b‑ball.\"",
-     learn:["Stretch easy words: \"mmmoon,\" \"sssunny,\" \"aaanimal.\"","Now do a bounce on purpose, \"b‑b‑ball,\" then say it again stretched: \"bbbball.\" Feel the difference.","Stretch just the first word of \"My dog is funny.\""],
-     tryit:["\"ball,\" \"candy,\" \"window,\" \"tomorrow\"","Now try one word you often bounce on."]},
-    {t:"tool", name:"Robot speech",
-     what:"Gives every word its own beat, so no word gets rushed, and rushing is what feeds repetitions.",
-     how:"Talk like a friendly robot, one word at a time, with a tiny pause between each word. When it feels easy, speed up little by little until it sounds like you again.",
-     learn:["Say \"I. Am. A. Ro. Bot.\" with a beat for each part.","Say \"Can. I. Have. Pizza.\" the same way.","Say it again a little faster, and once more almost normal."],
-     tryit:["\"I want to go outside,\" robot style, then faster.","Now try a sentence you often bounce in."]},
+  chunk: [
+    {t:"intro", body:["Helps when you run out of air or start rushing in long sentences.","Chunk and breathe breaks sentences into small pieces with calm pauses.","Heads up: this might feel silly or \"not like me\" at first. That's totally normal."]},
     {t:"tool", name:"Chunk and breathe",
      what:"Breaks long sentences into small pieces, so you never run out of air or speed up in the middle. Pauses you choose are good ones.",
      how:"Say three to five words, take a small relaxed pause, then say the next few. The pauses feel long to you but sound calm to everyone else.",
      learn:["Say \"On Saturday (pause) we went to the park (pause) and played soccer.\"","Make up a sentence about your day and chunk it the same way.","Answer a question out loud in chunks: \"What did you do today?\""],
      tryit:["\"I want pizza (pause) with extra cheese (pause) for dinner.\"","Now chunk a sentence you say a lot."]},
-    {t:"tool", name:"Soft landing",
-     what:"Catches a bounce while it's happening and turns it into a stretch, so you glide out instead of bouncing again.",
-     how:"If you hear yourself bounce, don't stop and don't push. On the very next try, stretch the sound and slide through the word: \"ca‑ca‑\" becomes \"cccandy.\"",
-     learn:["Bounce on purpose: \"ca‑ca‑.\" Nice and relaxed, no pushing.","Now bounce once and slide out: \"ca‑cccandy.\"","Try it with \"ta‑table\" and \"pe‑pencil.\""],
-     tryit:["\"candy,\" \"table,\" \"pencil,\" \"birthday\"","Now try one word you often bounce on."]},
-    {t:"toolkit"}
-  ],
-  prolongations: [
-    {t:"intro", body:["A prolongation is when a sound stretches out longer than you meant it to, like \"ssssoup\" or \"aaaanimal.\"","Your voice gets caught holding the sound, and squeezing or pushing usually makes it hold on longer.",HEADS_UP]},
-    {t:"tool", name:"Easy onset",
-     what:"Starts the sound soft and relaxed, and a relaxed sound is much easier to let go of.",
-     how:"Begin the word quietly, about half as loud as normal, and grow louder as the word comes out. Like a sigh that turns into talking.",
-     learn:["Say \"aaah,\" starting almost silent and growing louder.","Do the same with \"apple,\" \"open,\" \"easy.\"","Do it on the first word of \"Everyone is here.\""],
-     tryit:["\"sock,\" \"seven,\" \"summer,\" \"any\"","Now try one word that stretches on you."]},
-    {t:"tool", name:"Light touch",
-     what:"Keeps your mouth loose on the sound, so it can't grip and hold on.",
-     how:"Make the sound with the softest touch you can, like your tongue and lips are barely doing their job.",
-     learn:["Say \"sssss\" squeezing hard on purpose. Feel how it wants to keep going?","Now say the lightest, laziest \"s\" you can.","Say \"soup\" with that lazy s, letting the word fall out."],
-     tryit:["\"soup,\" \"zoo,\" \"fish,\" \"she\"","Now try one word that stretches on you."]},
-    {t:"tool", name:"Gentle release",
-     what:"Helps you let go of a stretch while it's happening, instead of pushing through it. This is the big one for prolongations.",
-     how:"If you hear a sound stretching, don't stop and don't squeeze. Relax your mouth right in the middle of the sound, let it get softer, and slide into the rest of the word.",
-     learn:["Stretch on purpose: \"ssssss.\" Nice and relaxed.","Now stretch, then relax and finish: \"ssss...oup.\" Feel yourself let go.","Try it with \"mmmm...oon\" and \"aaaa...pple,\" three times in a row, getting softer each time."],
-     tryit:["\"soup,\" \"moon,\" \"sunny,\" \"never\"","Now try one word that stretches on you."]},
-    {t:"tool", name:"Driving the stretch",
-     what:"Turns stretching into something you control, because a stretch you're steering can't trap you.",
-     how:"Stretch the first sound on purpose, smooth and relaxed, for about one second, then move on. You're the driver now, the stretch isn't.",
-     learn:["Stretch easy words on purpose: \"mmmoon,\" \"sssunny.\"","Stretch a word, and this time decide exactly when to end it. You pick the moment.","Say a sentence where you stretch the first word on purpose and end it right on time."],
-     tryit:["\"soup,\" \"summer,\" \"money,\" \"welcome\"","Now take your stretchiest word and drive it yourself."]},
-    {t:"toolkit"}
+    {t:"challenge", body:["Sometime this week, use chunk and breathe in a real conversation, on a word you think you might stutter on.","Start where it's easiest: at home, with family or a friend. When that feels okay, take it somewhere bigger: in class, or ordering food.","If you still stutter, it still counts. Using the tool is the whole challenge. Come back and tap \"I did it.\""]}
   ],
   secondaries: [
     {t:"text", title:"The extra stuff", body:["When you stutter, your body sometimes does extra things. Maybe you blink. Maybe your head moves. Maybe your shoulders get tight.","You didn't choose these. Almost everyone who stutters has them. They're not weird, and they're not your fault.","Today you're going to become a detective and find yours."]},
@@ -1980,16 +1964,12 @@ const SOUND_PICK = {A:'A',B:'B',C:'C',D:'D',E:'E',F:'F',G:'F'};
 /* Which parts of a practice set each tool uses: w = words, p = phrases, s = sentences.
    Tools for single sounds use words; tools for keeping speech moving use phrases and sentences. */
 const PRACTICE_USE = {
-  "Belly breathing":    ["w","p"],
-  "Easy onset":         ["w","p"],
-  "Light touch":        ["w","p"],
-  "Connected speech":   ["p","s"],
-  "Stretchy speech":    ["w","p"],
-  "Robot speech":       ["s"],
-  "Chunk and breathe":  ["s"],
-  "Soft landing":       ["w"],
-  "Gentle release":     ["w"],
-  "Driving the stretch":["w","s"]
+  "Easy onset":        ["w","p"],
+  "Light touch":       ["w","p"],
+  "Stretchy speech":   ["w","p"],
+  "Pull-out":          ["w"],
+  "Connected speech":  ["p","s"],
+  "Chunk and breathe": ["s"]
 };
 
 /* ---------------------------------------------------------------------------
@@ -2002,29 +1982,58 @@ const PRACTICE_USE = {
    --------------------------------------------------------------------------- */
 const BODY_CARDS = [
   {q:8, a:"A", title:"Pushing and forcing", what:"Your muscles try to shove the word past the stuck spot, but pushing squeezes everything tighter. The way out isn't more power, it's less.",
-   warmup:"Scrunch your whole face as tight as you can for three seconds, then let everything go floppy. Do it twice.", tools:["Gentle release","Easy onset"]},
+   warmup:"Scrunch your whole face as tight as you can for three seconds, then let everything go floppy. Do it twice.", tools:["Pull-out","Easy onset"]},
   {q:8, a:"B", title:"Tongue tension", what:"Your tongue is pressing too hard, so it sticks instead of moving on. A lazy, relaxed tongue lets words slip out.",
    warmup:"Press your tongue hard against the roof of your mouth for three seconds, then let it flop down flat. Wag it side to side like a puppy's tail.", tools:["Light touch","Stretchy speech"]},
   {q:8, a:"C", title:"Jaw tension", what:"Your jaw clamps up right when you need it loose, so sounds have no room to come out.",
    warmup:"Clench your teeth gently for three seconds, then let your jaw hang open like it fell asleep. Rub the sides of your jaw in little circles.", tools:["Light touch","Easy onset"]},
   {q:8, a:"D", title:"Throat block", what:"The little muscles in your voice box squeeze shut, so air and sound can't get through. Starting soft opens the door.",
-   warmup:"Start a big yawn, and as it ends, let out a soft sigh: \"haaah.\" Do it three times and remember that open feeling.", tools:["Easy onset","Belly breathing"]},
+   warmup:"Start a big yawn, and as it ends, let out a soft sigh: \"haaah.\" Do it three times and remember that open feeling.", tools:["Easy onset"]},
   {q:8, a:"E", title:"Lip block", what:"Your lips press together so hard they seal the word inside. The softest touch breaks the seal.",
    warmup:"Blow air through loose, floppy lips like a horse. Then press your lips together hard for three seconds and let go.", tools:["Light touch"]},
   {q:9, a:"A", title:"Running out of air", what:"You fit too many words on one breath, so there's nothing left for the hard word.",
-   warmup:"Breathe in slowly, then let out the longest, slowest \"ahhh\" you can. One calm breath holds more than you think.", tools:["Chunk and breathe","Belly breathing"]},
+   warmup:"Breathe in slowly, then let out the longest, slowest \"ahhh\" you can. One calm breath holds more than you think.", tools:["Chunk and breathe"]},
   {q:9, a:"B", title:"Held breath", what:"You hold your breath right before the word, then try to force it out with no air moving. Talking only works on moving air.",
-   warmup:"Take a breath in, then let your shoulders drop as the air falls out on its own, like setting down a heavy backpack. Do it three times.", tools:["Belly breathing","Gentle release"]},
+   warmup:"Take a breath in, then let your shoulders drop as the air falls out on its own, like setting down a heavy backpack. Do it three times.", tools:["Pull-out","Easy onset"]},
   {q:9, a:"C", title:"Voice not starting", what:"Your breathing is fine, but your voice box isn't switching on. Pushing more air doesn't flip the switch. Starting gently does.",
    warmup:"Hum softly for a few seconds: \"mmmm.\" Then let one hum melt into a word: \"mmm‑morning.\"", tools:["Easy onset"]},
   {q:9, a:"D", title:"The big gulp", what:"You grab a huge breath before a scary word, and that adds tension right when you need to be loose. A normal breath is enough.",
-   warmup:"Take a normal, boring breath and say \"okay\" on the way out. A regular breath carries words just fine.", tools:["Belly breathing","Chunk and breathe"]},
+   warmup:"Take a normal, boring breath and say \"okay\" on the way out. A regular breath carries words just fine.", tools:["Chunk and breathe","Easy onset"]},
   {q:10, a:"A", title:"Lip block", what:"Your lips squeeze shut and won't let go. The harder they press, the stronger the seal.",
    warmup:"Blow air through loose, floppy lips like a horse. Then press your lips together hard for three seconds and let go.", tools:["Light touch"]},
   {q:10, a:"B", title:"Voice not starting", what:"Your lips are fine. The stutter actually lives in your throat, where your voice isn't switching on, so the fix starts with starting soft.",
    warmup:"Hum softly for a few seconds: \"mmmm.\" Then let one hum melt into a word: \"mmm‑morning.\"", tools:["Easy onset"]},
   {q:10, a:"C", title:"Lip bounce", what:"Your lips keep restarting the sound instead of sliding into the word. One smooth stretch skips the restarts.",
-   warmup:"Blow air through loose lips so they flutter like a motorboat. Relaxed lips slide instead of bounce.", tools:["Stretchy speech","Soft landing"]},
+   warmup:"Blow air through loose lips so they flutter like a motorboat. Relaxed lips slide instead of bounce.", tools:["Stretchy speech","Pull-out"]},
   {q:10, a:"D", title:"Lip tension", what:"Your lip muscles squeeze so hard they shake. When the squeeze relaxes, the shake stops too.",
-   warmup:"Press your lips together as hard as you can for three seconds, then let them go totally soft. Blow a little air through them like a horse.", tools:["Light touch","Gentle release"]}
+   warmup:"Press your lips together as hard as you can for three seconds, then let them go totally soft. Blow a little air through them like a horse.", tools:["Light touch","Pull-out"]}
 ];
+
+/* ---------------------------------------------------------------------------
+   TECHNIQUE SCORING (Diagnostic 1). Every answer adds points; the top 3 get prescribed.
+   1. Stutter type strength: Q1 blocks, Q2 repetitions, Q3 stretches. A lot = 3, Sometimes = 2,
+      Not very often = 1. Q4 "gets in my way the most" adds 2 to that type (D, all the same, adds 1 to each).
+      Each technique earns  type strength x its fit for that type  (TECH_FIT).
+   2. Clues (TECH_CLUES): Q5 what a block sounds like, Q6 how often, Q7 how long.
+   3. Tension cards (Q8 to Q10): +3 to each technique on the card.
+   Ties go to the order below, most important first.
+   --------------------------------------------------------------------------- */
+const TECH_ORDER = ["onset","touch","stretch","pullout","connect","chunk"];
+const TECH_FIT = {      /* blocks, repetitions, stretches */
+  onset:   [3,1,2],
+  touch:   [3,1,2],
+  stretch: [1,3,1],
+  pullout: [2,2,3],
+  connect: [2,1,0],
+  chunk:   [1,2,0]
+};
+const TECH_CLUES = [   /* [question, answer, technique, points] */
+  [5,"A","onset",2],[5,"A","connect",1],
+  [5,"B","touch",2],[5,"B","pullout",1],
+  [5,"C","onset",3],
+  [6,"A","chunk",2],[6,"A","stretch",1],
+  [7,"C","pullout",3],
+  [7,"A","stretch",1]
+];
+const TECH_CARD_POINTS = 3;
+const TECH_CAP = 3;
