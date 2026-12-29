@@ -130,6 +130,14 @@ button{font:inherit;color:inherit}
 
 /* ---------- flows, challenge stars, challenges screen ---------- */
 .flow{position:absolute;inset:0;width:1170px;height:1950px;pointer-events:none;overflow:visible}
+/* moving light on the water only: a ripple texture drifting slowly, cut to the water by a mask */
+.shim{position:absolute;left:0;top:0;width:1170px;height:1950px;pointer-events:none;overflow:hidden;
+  -webkit-mask:url(tiles/water-mask.png) 0 0/100% 100% no-repeat;mask:url(tiles/water-mask.png) 0 0/100% 100% no-repeat}
+.shim i{position:absolute;left:-520px;top:-520px;right:-520px;bottom:-520px;background:url(tiles/ripple.png);will-change:transform}
+.shim .sa{background-size:240px 240px;opacity:.55;animation:sa 13s linear infinite}
+.shim .sb{background-size:330px 330px;opacity:.35;animation:sb 19s linear infinite}
+@keyframes sa{to{transform:translate(240px,480px)}}
+@keyframes sb{to{transform:translate(-330px,330px)}}
 .flow .g1{fill:none;stroke:#ffffff;stroke-opacity:.18;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
 .flow .g2{fill:none;stroke:#ffffff;stroke-opacity:.8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 18;animation:flow 1.8s linear infinite}
 .flow .c1{fill:none;stroke:#7fd6ff;stroke-opacity:.25;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
@@ -228,7 +236,7 @@ button{font:inherit;color:inherit}
 
   <!-- map -->
   <section class="scr" id="mapScr">
-    <div class="vp" id="vp"><div class="map" id="map"><div class="tiles" id="tiles"></div><svg class="flow" id="flow" viewBox="0 0 1170 1950"></svg><div id="marks"></div></div></div>
+    <div class="vp" id="vp"><div class="map" id="map"><div class="tiles" id="tiles"></div><div class="shim" aria-hidden="true"><i class="sa"></i><i class="sb"></i></div><svg class="flow" id="flow" viewBox="0 0 1170 1950"></svg><div id="marks"></div></div></div>
     <button class="hud chip" id="chip"><i></i><span id="chipT">Active challenges</span></button>
     <button class="hud who" id="who" aria-label="Your profile"></button>
     <div class="hud panel" id="panel"></div>
