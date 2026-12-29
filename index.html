@@ -6,25 +6,29 @@
 <title>WordCurrent</title>
 <meta name="claude:search" content="WordCurrent, an app for people who stutter, built around a painted river map. You set up your name and age, take diagnostic tests that break dams on the river, and get lessons placed on streams with real-life challenges. Plays like a cozy game world map.">
 <meta name="theme-color" content="#0E4D54">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
 /* VOICE: friendly, calm, never childish
    IDEA: a phone app whose home is a painted river you travel down
    PICTURE: the river map itself; tests and lessons slide over it
    COLOUR and TYPE: pine #0E4D54, jade #00B28F, gold #F2B705 on sea mist; Baloo 2 + Nunito
-   LAYOUT: phone frame on desktop, full screen on a phone */
+   LAYOUT: fills the whole window. Phone: about 1 tile across. Laptop: the full 3-tile width of the map,
+           same tile size, with the map's edge colours filling any space at the sides */
 :root{color-scheme:light dark;--bg:light-dark(#eef4ef,#121614);--mist:#F2FAF8;--pine:#0E4D54;--jade:#00B28F;--teal:#0E7C98;--gold:#F2B705;--ink:#18322f;--soft:#5d726f;--card:#ffffff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);font:16px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center;overflow:hidden}
 button{font:inherit;color:inherit}
-.phone{position:relative;width:390px;height:min(820px,94vh);border-radius:38px;overflow:hidden;border:8px solid #1b1a16;box-shadow:0 24px 60px rgba(0,0,0,.35);background:var(--mist)}
-@media (max-width:520px){.phone{width:100vw;height:100dvh;border:0;border-radius:0;box-shadow:none}}
+.phone{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:var(--mist)}
 .scr{position:absolute;inset:0;display:none}
 .scr.on{display:block}
 /* ---------- onboarding ---------- */
-.onb{background:linear-gradient(180deg,#1C5D4C 0%,#0E7C98 100%);color:#fff;display:none;flex-direction:column;padding:calc(56px + env(safe-area-inset-top)) 26px calc(34px + env(safe-area-inset-bottom))}
+.onb{background:linear-gradient(180deg,#1C5D4C 0%,#0E7C98 100%);color:#fff;display:none;flex-direction:column;padding:calc(56px + env(safe-area-inset-top)) max(26px,calc(50% - 250px)) calc(34px + env(safe-area-inset-bottom))}
 .onb.on{display:flex}
 .logo{font:800 40px/1 "Baloo 2";letter-spacing:-.5px}.logo span{color:#8ff0dc}
 .onb h2{font:800 30px/1.1 "Baloo 2";margin:26px 0 8px;text-wrap:balance}
@@ -35,15 +39,16 @@ button{font:inherit;color:inherit}
 .big:disabled{opacity:.45}
 .field{width:100%;margin-top:22px;font:700 22px Nunito;padding:16px 18px;border-radius:16px;border:2px solid #ffffff55;background:#ffffff1f;color:#fff;outline:none}
 .field::placeholder{color:#ffffff88}.field:focus{border-color:#fff}
-.ages{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
+.ages{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:22px}
 .ages button{min-height:52px;border-radius:14px;border:2px solid #ffffff44;background:#ffffff18;color:#fff;font:800 19px "Baloo 2";cursor:pointer}
 .ages button.sel{background:#fff;color:var(--pine);border-color:#fff}
 .wave{position:absolute;left:0;right:0;bottom:0;height:120px;opacity:.25;pointer-events:none;z-index:0}
 .onb>*:not(.wave){position:relative;z-index:1}
 /* ---------- map ---------- */
-.vp{position:absolute;inset:0;overflow:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#cfe0b4}
+.vp{position:absolute;inset:0;overflow:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background-color:#cfe0b4;background-image:linear-gradient(90deg,rgba(0,0,0,.08),transparent calc(50% - 585px),transparent calc(50% + 585px),rgba(0,0,0,.08)),url(tiles/fade-l.webp),url(tiles/fade-r.webp),url(tiles/edge-l.webp),url(tiles/edge-r.webp);background-repeat:no-repeat;background-position:0 0,calc(50% - 705px) 0,calc(50% + 705px) 0,left top,right top;background-size:100% 1950px,240px 1950px,240px 1950px,50% 1950px,50% 1950px;background-attachment:local}
+.over .vp{background-image:none}
 .vp::-webkit-scrollbar{display:none}
-.map{position:relative;width:1170px;height:1950px;transform-origin:0 0}
+.map{position:relative;width:1170px;height:1950px;margin:0 auto;transform-origin:0 0}
 .tiles{display:grid;grid-template-columns:repeat(3,390px);grid-template-rows:repeat(5,390px)}
 .tiles img{display:block;width:390px;height:390px;user-select:none;-webkit-user-drag:none}
 .over .vp{overflow:hidden}.over .map{cursor:zoom-in}
@@ -71,16 +76,21 @@ button{font:inherit;color:inherit}
 .chip i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#c9c2b4;margin-right:7px;vertical-align:1px}
 .chip.live i{background:var(--gold);box-shadow:0 0 8px 2px #ffd65a}
 .who{top:calc(12px + env(safe-area-inset-top));right:12px;background:#0E4D54e6;color:#fff;border-radius:14px;padding:6px 12px;font:800 13px "Baloo 2";min-height:42px;display:flex;align-items:center;gap:6px;border:0;cursor:pointer}
-.panel{top:calc(62px + env(safe-area-inset-top));left:12px;right:12px;max-height:60%;overflow:auto;background:#fff8e8fa;border-radius:16px;padding:12px 14px;color:var(--pine);box-shadow:0 10px 28px rgba(0,0,0,.28);display:none}
+.panel{top:calc(62px + env(safe-area-inset-top));left:12px;right:12px;max-width:420px;max-height:60%;overflow:auto;background:#fff8e8fa;border-radius:16px;padding:12px 14px;color:var(--pine);box-shadow:0 10px 28px rgba(0,0,0,.28);display:none}
 .panel.on{display:block}
 .panel h3{font:800 17px/1.2 "Baloo 2";margin:0 0 6px}
 .panel .it{padding:9px 0;border-top:1px solid #eadfc6;font-size:14px}
 .panel .it b{display:block;font-family:"Baloo 2";font-size:15px}
 .panel .pk{display:inline-block;background:#fff0bf;color:#6a4b00;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:800;margin:3px 4px 0 0}
 .panel .muted{color:#6d6352;font-size:14px}
+.tg{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #eadfc6;font-weight:700}
+.sw{width:50px;height:30px;border-radius:999px;border:0;background:#cfc6b4;position:relative;cursor:pointer;flex:none}.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:var(--jade)}.sw.on i{left:23px}
 .panel .reset{margin-top:10px;border:2px solid #b4462f;color:#b4462f;background:none;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer;min-height:44px}
 .zoom{right:14px;bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:18px;border:0;background:var(--gold);cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.3);display:grid;place-items:center}
 .zoom svg{width:28px;height:28px}
+.mus{right:20px;bottom:calc(84px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:14px;border:0;background:#fff8e8f2;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;display:grid;place-items:center}.mus svg{width:22px;height:22px}
+.over .mus{opacity:0;pointer-events:none}
 .hint{left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0E4D54ee;color:#fff;font:800 13px "Baloo 2";padding:9px 15px;border-radius:999px;opacity:0;pointer-events:none;white-space:nowrap}
 .over .hint{opacity:1}.over .chip,.over .panel,.over .who,.over .sheet{opacity:0;pointer-events:none}
 .sheet{left:12px;right:80px;bottom:calc(16px + env(safe-area-inset-bottom));background:#fff8e8fa;border-radius:16px;padding:12px 14px;box-shadow:0 10px 28px rgba(0,0,0,.3);display:flex;align-items:center;gap:10px;transform:translateY(calc(100% + 60px));visibility:hidden;transition:transform .3s,visibility .3s}
@@ -88,10 +98,11 @@ button{font:inherit;color:inherit}
 .sheet b{font:800 16px/1.1 "Baloo 2";color:var(--pine);display:block}.sheet small{color:#6d6352;font-size:12.5px;line-height:1.3;display:block}
 .sheet button{margin-left:auto;flex:none;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--gold);font:800 14px "Baloo 2";color:#2a1e00;cursor:pointer}
 .sheet button[hidden]{display:none}
+@media (min-width:700px){.sheet{left:50%;right:auto;width:540px;margin-left:-270px}}
 .toast{left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-20px);background:var(--pine);color:#fff;font:800 14px/1.3 "Baloo 2";padding:10px 16px;border-radius:14px;opacity:0;pointer-events:none;transition:all .3s;width:max-content;max-width:86%;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 /* ---------- full screens over the map (tests, lessons) ---------- */
-.full{position:absolute;inset:0;background:var(--mist);z-index:20;display:none;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom))}
+.full{position:absolute;inset:0;background:var(--mist);z-index:20;display:none;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) max(20px,calc(50% - 280px)) calc(22px + env(safe-area-inset-bottom))}
 .full.on{display:flex;animation:up .3s ease-out}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
 .top{display:flex;align-items:center;gap:10px}
@@ -119,10 +130,10 @@ button{font:inherit;color:inherit}
 
 /* ---------- flows, challenge stars, challenges screen ---------- */
 .flow{position:absolute;inset:0;width:1170px;height:1950px;pointer-events:none;overflow:visible}
-.flow .g1{fill:none;stroke:#ffffff;stroke-opacity:.35;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
-.flow .g2{fill:none;stroke:#ffffff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:3 17;animation:flow 1.1s linear infinite}
-.flow .c1{fill:none;stroke:#ffd65a;stroke-opacity:.45;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
-.flow .c2{fill:none;stroke:#fff3b0;stroke-width:4;stroke-linecap:round;stroke-dasharray:2 14;animation:flow 1.4s linear infinite}
+.flow .g1{fill:none;stroke:#ffffff;stroke-opacity:.18;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.flow .g2{fill:none;stroke:#ffffff;stroke-opacity:.8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 18;animation:flow 1.8s linear infinite}
+.flow .c1{fill:none;stroke:#7fd6ff;stroke-opacity:.25;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.flow .c2{fill:none;stroke:#eefaff;stroke-opacity:.75;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 18;animation:flow 2.4s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-40}}
 .cstar{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;cursor:pointer;padding:0}
 .cstar .s{width:38px;height:38px;border-radius:50%;background:var(--gold);border:3px solid #fff8e8;box-shadow:0 0 0 4px #ffd65a88,0 0 18px 6px #ffd65acc;display:grid;place-items:center;animation:pulse2 1.6s ease-in-out infinite}
@@ -130,7 +141,6 @@ button{font:inherit;color:inherit}
 .cstar .t{background:#fff8e8f2;color:#6a4b00;font:800 11px/1 "Baloo 2";padding:4px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 @keyframes pulse2{50%{transform:scale(1.1)}}
 .dam{pointer-events:auto;cursor:pointer;border:0;background:none;padding:0}
-.ptsbar{height:10px;border-radius:999px;background:#e4ece9;overflow:hidden;margin-top:8px}.ptsbar i{display:block;height:100%;background:linear-gradient(90deg,var(--jade),var(--gold))}
 .lv{font:800 15px "Baloo 2";color:var(--teal);margin:16px 0 6px}
 .row{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #d6e4e0;border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .row.pk{border-color:#f2cf55;background:#fffbea}
@@ -144,6 +154,40 @@ button{font:inherit;color:inherit}
 @keyframes fall{to{transform:translateY(900px) rotate(540deg);opacity:.2}}
 .cmp{display:grid;grid-template-columns:1fr auto;gap:4px 12px;background:#fff;border:2px solid #d6e4e0;border-radius:14px;padding:12px 14px;margin-top:10px;font-weight:700}
 .cmp span:nth-child(even){text-align:right;white-space:nowrap}
+/* ---------- lessons, practice, read-aloud ---------- */
+.ltitle{font:800 28px/1.15 "Baloo 2";color:var(--pine);margin:4px 0 10px;text-wrap:balance}
+.lesson-body p{font-size:17px;margin:0 0 12px;line-height:1.5}
+.lcard{background:#fff;border:2px solid #d6e4e0;border-radius:16px;padding:12px 14px;margin:0 0 10px}
+.lcard b{font:800 16px "Baloo 2";color:var(--teal);display:block;margin-bottom:2px}
+.lesson-body .lcard p{margin:0}
+.lcard ol,.lcard ul{margin:4px 0 0;padding-left:22px}.lcard li{margin:6px 0;font-size:16.5px;line-height:1.4}
+.lcard.tip{background:#fffbea;border-color:#f2cf55}.lcard.tip b{color:#8a6a00}
+.lcard.go{background:#e9f8f3;border-color:#9fdcc9}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.chips span{background:var(--jade);color:#fff;font:800 15px "Baloo 2";padding:7px 14px;border-radius:999px}
+.picks{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px}
+.lesson-body .soft,.soft{color:var(--soft);font-size:15px}
+.lnav{display:flex;gap:10px;padding-top:12px}.lnav .big{flex:1}
+.back{min-height:58px;padding:0 20px;border:2px solid #cfdcd8;background:#fff;color:var(--pine);border-radius:18px;font:800 18px "Baloo 2";cursor:pointer}
+.back.wide{width:100%;margin-top:10px}
+.pad{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid #d6e4e0;border-radius:16px;padding:12px 14px;margin-bottom:9px;cursor:pointer;min-height:64px;font:inherit;color:inherit}
+.pad .lp{width:34px;height:34px;flex:none;border-radius:50%;background:radial-gradient(circle at 40% 40%,#8edb96,#3f9a52);clip-path:polygon(50% 50%,62% 0,0 0,0 100%,100% 100%,100% 0,74% 0);transform:rotate(var(--r,35deg));box-shadow:inset 0 0 0 1px #2f7d40}
+.pad:nth-child(3n+1) .lp{--r:-50deg}.pad:nth-child(3n+2) .lp{--r:160deg}.pad:nth-child(4n) .lp{--r:75deg}
+.pad .tx{flex:1}.pad .tx b{font:800 17px/1.2 "Baloo 2";color:var(--pine);display:block}.pad .tx small{color:var(--soft);font-size:13.5px;line-height:1.3;display:block;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pad .ct{font:800 14px "Baloo 2";color:var(--teal);white-space:nowrap}
+.pad .tag{background:var(--gold);color:#2a1e00;font:800 12px "Baloo 2";padding:3px 9px;border-radius:999px;white-space:nowrap}
+.pad.fy{border-color:#f2cf55;background:#fffbea}
+.ltitle .fy{display:inline-block;vertical-align:middle;background:var(--gold);color:#2a1e00;font:800 13px 'Baloo 2';padding:3px 10px;border-radius:999px;margin-left:6px}
+.pad.me{border-color:#9fdcc9}
+.pad .num{width:34px;height:34px;flex:none;border-radius:50%;background:#e8f2ef;color:var(--pine);font:800 16px/34px "Baloo 2";text-align:center}
+.pad.did .num{background:var(--jade);color:#fff}
+.addrow{display:flex;gap:8px;margin:6px 0 12px}
+.hin{flex:1;font:700 17px Nunito;padding:12px 14px;border-radius:14px;border:2px solid #cfdcd8;background:#fff;color:var(--ink);outline:none;min-height:50px}.hin:focus{border-color:var(--jade)}
+.addrow button{min-height:50px;padding:0 18px;border:0;border-radius:14px;background:var(--jade);color:#fff;font:800 16px "Baloo 2";cursor:pointer}
+.row .mini{min-height:40px;width:40px;padding:0;display:grid;place-items:center;background:#f6e6e2;color:#b4462f}
+.row.word{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:52px}.row.word .tx{font-size:17px}
+.row.word .tick{width:30px;height:30px;border-radius:50%;border:2px solid #cfdcd8;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.row.word.on{background:#e9f8f3;border-color:#9fdcc9}.row.word.on .tick{background:var(--jade);border-color:var(--jade)}
+.pad.soon{opacity:.75;cursor:default}.pad.soon .lp{filter:grayscale(.6)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -185,10 +229,11 @@ button{font:inherit;color:inherit}
   <!-- map -->
   <section class="scr" id="mapScr">
     <div class="vp" id="vp"><div class="map" id="map"><div class="tiles" id="tiles"></div><svg class="flow" id="flow" viewBox="0 0 1170 1950"></svg><div id="marks"></div></div></div>
-    <button class="hud chip" id="chip"><i></i><span id="chipT">Active challenges · 0</span></button>
+    <button class="hud chip" id="chip"><i></i><span id="chipT">Active challenges</span></button>
     <button class="hud who" id="who" aria-label="Your profile"></button>
     <div class="hud panel" id="panel"></div>
     <div class="hud sheet" id="sheet"><div><b id="sT"></b><small id="sS"></small></div><button id="sGo">Start</button></div>
+    <button class="hud mus" id="mus" aria-label="Turn water sound off"></button>
     <button class="hud zoom" id="zoom" aria-label="Zoom out to the whole river"><svg viewBox="0 0 24 24" fill="none" stroke="#2a1e00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button>
     <div class="hud hint">Tap anywhere to jump there</div>
     <div class="hud toast" id="toast"></div>
@@ -196,8 +241,10 @@ button{font:inherit;color:inherit}
 
   <!-- diagnostic test -->
   <section class="full" id="test"></section>
-  <!-- lesson (content comes in the next piece) -->
+  <!-- lesson pages -->
   <section class="full" id="lesson"></section>
+  <!-- Lily Pad Lake practice -->
+  <section class="full" id="practice"></section>
   <!-- challenges for one lesson -->
   <section class="full" id="chal"></section>
   <div class="confetti" id="confetti"></div>
@@ -219,9 +266,11 @@ const LAKE={x:600*K,y:232*K};
 
 /* ================= saved state ================= */
 const KEY='wordcurrent.v1';
-const fresh=()=>({name:'',age:null,onboarded:false,answers:{},history:{},taken:{},testsDone:[],slots:{},done:{},picks:{},logs:{},points:0,anchor:{lake:1}});
+const fresh=()=>({name:'',age:null,onboarded:false,answers:{},history:{},taken:{},testsDone:[],slots:{},done:{},picks:{},logs:{},prac:{},hard:[],sec:[],music:true,sfx:true,anchor:{lake:1}});
 let S=fresh();
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(fresh(),JSON.parse(raw));}catch(e){}
+let needTech=false;
+Object.keys(S.slots).forEach(k=>{const id=S.slots[k];if(!LESSONS[id]){delete S.slots[k];delete S.done[id];delete S.logs[id];delete S.picks[id];needTech=true;}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 
 /* ================= rules ================= */
@@ -256,10 +305,25 @@ function place(id,fromSec){
   return slot;
 }
 const assigned=id=>!!slotOf(id);
+/* Diagnostic 1 scores the six fluency techniques (weights live in content.js) */
+function techScores(){
+  const lvl=v=>({A:3,B:2,C:1}[v]||0),q4=ans(1,4)[0];
+  const type=[lvl(ans(1,1)[0]),lvl(ans(1,2)[0]),lvl(ans(1,3)[0])];
+  if(q4==='A')type[0]+=2;if(q4==='B')type[1]+=2;if(q4==='C')type[2]+=2;if(q4==='D')type.forEach((_,i)=>type[i]+=1);
+  const sc={};TECH_ORDER.forEach(id=>sc[id]=TECH_FIT[id].reduce((a,f,i)=>a+f*type[i],0));
+  TECH_CLUES.forEach(([q,a,id,pts])=>{if(ans(1,q).includes(a))sc[id]+=pts;});
+  myCards().forEach(c=>c.tools.forEach(t=>{const id=TECH_ORDER.find(k=>LESSONS[k].name===t);if(id)sc[id]+=TECH_CARD_POINTS;}));
+  return sc;
+}
+function topTechs(){const sc=techScores();return TECH_ORDER.filter(id=>sc[id]>0).sort((a,b)=>sc[b]-sc[a]||TECH_ORDER.indexOf(a)-TECH_ORDER.indexOf(b)).slice(0,TECH_CAP);}
 function assignFor(t){
   const added=[];
-  const cands=Object.keys(LESSONS).filter(id=>!assigned(id)&&LESSONS[id].triggers.some(tr=>tr[0]===t))
+  let cands=Object.keys(LESSONS).filter(id=>!assigned(id)&&!LESSONS[id].tech&&LESSONS[id].triggers.some(tr=>tr[0]===t))
     .map(id=>({id,p:score(id),r:Math.random()})).filter(c=>c.p>0).sort((a,b)=>b.p-a.p||a.r-b.r);
+  if(t===1){ /* the top 3 techniques, never more than 3 in total */
+    const have=TECH_ORDER.filter(id=>assigned(id)).length;
+    cands=topTechs().filter(id=>!assigned(id)).slice(0,Math.max(0,TECH_CAP-have)).map(id=>({id}));
+  }
   for(const c of cands){const s=place(c.id,t);if(s)added.push({id:c.id,slot:s});}
   if(t===5&&!assigned('sorry')&&score('sorry')>0){const s=place('sorry',5);if(s)added.push({id:'sorry',slot:s});}
   if(t===4){
@@ -287,7 +351,7 @@ function confetti(){const c=$('confetti'),cols=['#F2B705','#00B28F','#0E7C98','#
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
 $('nameIn').addEventListener('input',e=>$('nameGo').disabled=!e.target.value.trim());
 $('nameGo').addEventListener('click',()=>{S.name=$('nameIn').value.trim();save();show('o4');});
-$('ages').innerHTML=Array.from({length:12},(_,i)=>i+8).map(a=>'<button data-a="'+a+'">'+(a===19?'19+':a)+'</button>').join('');
+$('ages').innerHTML=Array.from({length:15},(_,i)=>i+5).map(a=>'<button data-a="'+a+'">'+(a===19?'19+':a)+'</button>').join('');
 $('ages').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.age=+b.dataset.a;
   $('ages').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));$('ageGo').disabled=false;});
 $('ageGo').addEventListener('click',()=>{S.onboarded=true;save();openMap(true);});
@@ -298,17 +362,23 @@ const near=(pts,p)=>{let bi=0,bd=1e12;pts.forEach((q,i)=>{const d=(q[0]-p.x)**2+
 const rSlice=(a,b)=>a<=b?R.slice(a,b+1):R.slice(b,a+1).reverse();
 const Lpath=n=>GEO.L[n-1];             /* river -> pond */
 const Cpath=n=>GEO.C[n-1];             /* pond -> side channel */
+/* the whole challenge stream (glowing blue): pond -> challenge star -> side channel -> down the channel to the ocean */
+/* pond -> its challenge star, and no further: the flow stops where there's something to do */
+const CtoStar=n=>{const c=Cpath(n),st=GEO.chal[n-1];return c.slice(0,near(c,{x:st[0],y:st[1]})+1);};
+const Cflow=n=>{const c=Cpath(n),ch=GEO.CH[SLOTS[n-1].x<585?0:1],e=c[c.length-1];return c.concat(ch.slice(near(ch,{x:e[0],y:e[1]})));};
 const damIdx=n=>near(R,DAMS[n-1]);
 /* where the guide starts: the last place you were */
-function originIdx(){const a=S.anchor||{};if(a.pond)return {pre:Lpath(a.pond).slice().reverse(),i:near(R,{x:Lpath(a.pond)[0][0],y:Lpath(a.pond)[0][1]})};
+/* after a pond, the guide picks up on the main river where that stream branched off.
+   It never flows backwards up a stream: water only goes river -> pond -> challenge -> channel. */
+function originIdx(){const a=S.anchor||{};if(a.pond)return {pre:[],i:near(R,{x:Lpath(a.pond)[0][0],y:Lpath(a.pond)[0][1]})};
   if(a.dam)return {pre:[],i:damIdx(a.dam)};return {pre:[],i:0};}
 function routeTo(t){
   const o=originIdx();
   if(t.dam){return o.pre.concat(rSlice(o.i,damIdx(t.dam)));}
   if(t.pond){const L=Lpath(t.pond);if(S.anchor&&S.anchor.pond===t.pond)return null;
     return o.pre.concat(rSlice(o.i,near(R,{x:L[0][0],y:L[0][1]}))).concat(L);}
-  if(t.chal){if(S.anchor&&S.anchor.pond===t.chal)return Cpath(t.chal);
-    const L=Lpath(t.chal);return o.pre.concat(rSlice(o.i,near(R,{x:L[0][0],y:L[0][1]}))).concat(L).concat(Cpath(t.chal));}
+  if(t.chal){if(S.anchor&&S.anchor.pond===t.chal)return CtoStar(t.chal);
+    const L=Lpath(t.chal);return o.pre.concat(rSlice(o.i,near(R,{x:L[0][0],y:L[0][1]}))).concat(L).concat(CtoStar(t.chal));}
   return null;
 }
 /* the one next step the guide points at */
@@ -329,7 +399,8 @@ const dPath=pts=>{if(!pts||pts.length<2)return '';let d='M'+pts[0][0]+','+pts[0]
   const l=pts[pts.length-1];return d+' L'+l[0]+','+l[1];};
 function drawFlows(){
   let h='';
-  Object.keys(S.done).filter(id=>S.done[id]&&assigned(id)).forEach(id=>{const d=dPath(Cpath(slotOf(id).n));h+='<path class="c1" d="'+d+'"/><path class="c2" d="'+d+'"/>';});
+  /* every finished lesson: water always flows from its pond to its challenge star, and stops there */
+  Object.keys(S.done).filter(id=>S.done[id]&&assigned(id)).forEach(id=>{const d=dPath(CtoStar(slotOf(id).n));h+='<path class="c1" d="'+d+'"/><path class="c2" d="'+d+'"/>';});
   const g=guideTarget();const route=g&&routeTo(g);
   if(route){const d=dPath(route);h+='<path class="g1" d="'+d+'"/><path class="g2" d="'+d+'"/>';}
   $('flow').innerHTML=h;
@@ -360,9 +431,10 @@ function render(){
   });
   $('marks').innerHTML=h;
   const live=Object.keys(S.done).filter(id=>S.done[id]);
-  $('chipT').textContent='Challenges · '+S.points+' pts';
+  $('chipT').textContent='Active challenges';
   $('chip').classList.toggle('live',live.length>0);
   $('who').textContent=(S.name||'You').slice(0,12);
+  updateSoundBtn();
 }
 function focusOn(x,y,smooth){vp.scrollTo({left:Math.max(0,x-vp.clientWidth/2),top:Math.max(0,y-vp.clientHeight/2),behavior:smooth?'smooth':'auto'});}
 function targetPoint(g){if(!g)return null;if(g.dam)return DAMS[g.dam-1];if(g.pond)return SLOTS[g.pond-1];if(g.chal){const c=GEO.chal[g.chal-1];return {x:c[0],y:c[1]};}return null;}
@@ -384,7 +456,7 @@ map.addEventListener('click',e=>{
   if(phone.classList.contains('over')){e.stopPropagation();zoomIn(e.clientX,e.clientY);return;}
   const tb=e.target.closest('[data-test]');if(tb){openTest(+tb.dataset.test);return;}
   const cs=e.target.closest('[data-chal]');if(cs){openChal(cs.dataset.chal);return;}
-  if(e.target.closest('#lakeBtn')){toast('Practice sets come in the next update.');return;}
+  if(e.target.closest('#lakeBtn')){openPractice();return;}
   const db=e.target.closest('[data-dam]');
   if(db){const n=+db.dataset.dam;
     if(damOpen(n)){$('sT').textContent='Diagnostic '+n;$('sS').textContent='Taken '+(S.taken[n]||1)+(S.taken[n]>1?' times':' time')+'. Answers change as you grow.';$('sGo').hidden=false;$('sGo').textContent='Retake';$('sGo').dataset.act='retake';$('sGo').dataset.n=n;sheet.classList.add('on');}
@@ -393,7 +465,7 @@ map.addEventListener('click',e=>{
   if(pb){const id=pb.dataset.id,s=slotOf(id);
     $('sT').textContent=LESSONS[id].name;$('sGo').dataset.act='lesson';$('sGo').dataset.id=id;
     if(!damOpen(s.sec)){$('sS').textContent='Opens when Dam '+s.sec+' breaks.';$('sGo').hidden=true;}
-    else{$('sS').textContent=S.done[id]?'Done. Your challenges are on the gold stream.':'Lesson';$('sGo').hidden=false;$('sGo').textContent=S.done[id]?'Review':'Start';}
+    else{$('sS').textContent=S.done[id]?'Done. Your challenges are on the side stream.':'Lesson';$('sGo').hidden=false;$('sGo').textContent=S.done[id]?'Review':'Start';}
     sheet.classList.add('on');return;}
   sheet.classList.remove('on');$('panel').classList.remove('on');
 });
@@ -401,8 +473,8 @@ $('sGo').addEventListener('click',()=>{const b=$('sGo');if(b.dataset.act==='reta
 $('chip').addEventListener('click',()=>{
   const p=$('panel');
   const live=Object.keys(S.done).filter(id=>S.done[id]);
-  let h='<h3>Active challenges · '+S.points+' pts</h3><div class="ptsbar"><i style="width:'+Math.min(100,S.points/60*100)+'%"></i></div>';
-  if(!live.length)h+='<p class="muted" style="margin-top:8px">Finish a lesson and its challenges appear on a gold stream next to it.</p>';
+  let h='<h3>Active challenges</h3>';
+  if(!live.length)h+='<p class="muted" style="margin-top:8px">Finish a lesson and its challenges appear on a side stream next to it.</p>';
   live.forEach(id=>{
     const picks=(S.picks[id]||[]);
     h+='<div class="it" data-open="'+id+'" style="cursor:pointer"><b>'+esc(LESSONS[id].name)+' ›</b>'+esc(LESSONS[id].action)+'<br>'+
@@ -414,8 +486,13 @@ $('chip').addEventListener('click',()=>{
 });
 $('who').addEventListener('click',()=>{
   const p=$('panel');
-  p.innerHTML='<h3>'+esc(S.name||'You')+(S.age?', '+(S.age===19?'19+':S.age):'')+'</h3><p class="muted">Diagnostics done: '+S.testsDone.length+' of 5 · Lessons done: '+Object.values(S.done).filter(Boolean).length+' · '+S.points+' challenge points</p><p class="muted">Tap any broken dam to retake that diagnostic.</p><button class="reset" id="resetBtn">Start over (clears progress)</button><p class="muted" id="resetQ" hidden>Tap again to confirm.</p>';
+  p.innerHTML='<h3>'+esc(S.name||'You')+(S.age?', '+(S.age===19?'19+':S.age):'')+'</h3><p class="muted">Diagnostics done: '+S.testsDone.length+' of 5 · Lessons done: '+Object.values(S.done).filter(Boolean).length+' · Challenges done: '+Object.keys(S.logs).reduce((a,id)=>a+logCount(id),0)+'</p><p class="muted">Tap any broken dam to retake that diagnostic.</p>'+
+    '<div class="tg"><span>Water sound</span><button class="sw'+(S.music?' on':'')+'" id="swM" aria-label="Water sound"><i></i></button></div>'+
+    '<div class="tg"><span>Button clicks</span><button class="sw'+(S.sfx?' on':'')+'" id="swF" aria-label="Button clicks"><i></i></button></div>'+
+    '<button class="reset" id="resetBtn">Start over (clears progress)</button><p class="muted" id="resetQ" hidden>Tap again to confirm.</p>';
   p.classList.toggle('on');sheet.classList.remove('on');
+  $('swM').onclick=()=>{setMusic(!S.music);$('swM').classList.toggle('on',S.music);};
+  $('swF').onclick=()=>{S.sfx=!S.sfx;save();$('swF').classList.toggle('on',S.sfx);};
   let armed=false;$('resetBtn').addEventListener('click',()=>{if(!armed){armed=true;$('resetQ').hidden=false;return;}
     S=fresh();save();p.classList.remove('on');$('nameIn').value='';$('nameGo').disabled=true;$('ageGo').disabled=true;show('o1');});
 });
@@ -423,9 +500,9 @@ $('who').addEventListener('click',()=>{
 /* zoom out / in */
 let over=false,busy=false,scale=1;const ease='transform .6s cubic-bezier(.3,.7,.3,1)';
 function zoomOut(){if(over||busy)return;busy=true;sheet.classList.remove('on');$('panel').classList.remove('on');
-  const sl=vp.scrollLeft,st=vp.scrollTop;map.style.transition='none';map.style.transform='translate('+(-sl)+'px,'+(-st)+'px)';
+  const sl=vp.scrollLeft,st=vp.scrollTop,off=map.offsetLeft;map.style.transition='none';map.style.transform='translate('+(-sl)+'px,'+(-st)+'px)';
   phone.classList.add('over');vp.scrollLeft=0;vp.scrollTop=0;scale=Math.min(vp.clientWidth/W,vp.clientHeight/H);
-  const tx=(vp.clientWidth-W*scale)/2,ty=(vp.clientHeight-H*scale)/2;
+  const tx=(vp.clientWidth-W*scale)/2-off,ty=(vp.clientHeight-H*scale)/2;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{map.style.transition=ease;map.style.transform='translate('+tx+'px,'+ty+'px) scale('+scale+')';}));
   setTimeout(()=>{busy=false;over=true;},620);}
 function zoomIn(cx,cy){if(!over||busy)return;busy=true;const r=map.getBoundingClientRect();
@@ -433,6 +510,7 @@ function zoomIn(cx,cy){if(!over||busy)return;busy=true;const r=map.getBoundingCl
   const sl=Math.max(0,Math.min(W-vw,x-vw/2)),st=Math.max(0,Math.min(H-vh,y-vh/2));
   map.style.transition=ease;map.style.transform='translate('+(-sl)+'px,'+(-st)+'px)';phone.classList.remove('over');
   setTimeout(()=>{map.style.transition='none';map.style.transform='none';vp.scrollLeft=sl;vp.scrollTop=st;busy=false;over=false;},620);}
+$('mus').addEventListener('click',()=>setMusic(!S.music));
 $('zoom').addEventListener('click',()=>{if(over){const r=vp.getBoundingClientRect();zoomIn(r.left+r.width/2,r.top+r.height/2);}else zoomOut();});
 let drag=null;
 vp.addEventListener('pointerdown',e=>{if(over||e.pointerType!=='mouse'||e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,sl:vp.scrollLeft,st:vp.scrollTop};});
@@ -490,18 +568,120 @@ function finishTest(){
   $('tDone').onclick=()=>{closeTest();breakDam(n,added,isRetake);};
 }
 
-/* ================= lessons (placeholder until the lesson piece) ================= */
-function openLesson(id){
-  const L=LESSONS[id],el=$('lesson');sheet.classList.remove('on');
-  el.innerHTML='<div class="top"><button class="x" id="lX" aria-label="Close">✕</button></div><div class="kick">Lesson</div><div class="q" style="font-size:30px">'+esc(L.name)+'</div>'+
-   '<div class="lesson-body"><p>The full lesson pages get added in the next piece.</p><div class="card"><b>Your challenge</b><br>'+esc(L.action)+'</div>'+
-   ((S.picks[id]||[]).length?'<div class="card"><b>Picked for you from Diagnostic 4</b><br>'+S.picks[id].map(k=>esc(SCENARIOS[k].text)).join('<br>')+'</div>':'')+
-   '</div><button class="big" id="lDone">'+(S.done[id]?'Close':'Finish lesson')+'</button>';
+/* ================= sound: flowing water + button clicks ================= */
+/* Made live with the browser's sound engine, so there are no sound files.
+   Background = soft flowing water at a low volume. Effects = a small click on every button.
+   Browsers only allow sound after the first tap, so the water starts then. */
+let AC=null,waterBus=null,fxBus=null,river=null;
+function audioInit(){
+  if(AC)return true;const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;
+  AC=new C();
+  waterBus=AC.createGain();waterBus.gain.value=0;waterBus.connect(AC.destination);
+  fxBus=AC.createGain();fxBus.gain.value=.35;fxBus.connect(AC.destination);
+  return true;
+}
+function noiseBuffer(sec){const b=AC.createBuffer(1,AC.sampleRate*sec,AC.sampleRate),d=b.getChannelData(0);
+  let b0=0,b1=0,b2=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;
+    b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;d[i]=(b0+b1+b2+w*.1848)*.12;}return b;} /* pink noise */
+let bubbleTimer=null;
+function startRiver(){
+  if(river)return;
+  /* 1. a soft, steady bed of moving water (no slow sweeps, which is what sounds like wind) */
+  const src=AC.createBufferSource();src.buffer=noiseBuffer(8);src.loop=true;
+  const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=250;
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.Q.value=.3;
+  const bed=AC.createGain();bed.gain.value=.8;
+  src.connect(hp);hp.connect(lp);lp.connect(bed);bed.connect(waterBus);src.start();
+  /* 2. tiny bubbles and trickles: short, quiet chirps that rise in pitch, at random */
+  const bubF=AC.createBiquadFilter();bubF.type='lowpass';bubF.frequency.value=2600;bubF.connect(waterBus);
+  const bubble=t=>{const o=AC.createOscillator(),g=AC.createGain(),f=380+Math.random()*900,d=.012+Math.random()*.03;
+    o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*(1.5+Math.random()),t+d);
+    const v=.02+Math.random()*.05;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+d+.02);
+    o.connect(g);g.connect(bubF);o.start(t);o.stop(t+d+.03);};
+  const tick=()=>{if(!AC||AC.state!=='running'||!S.music)return;const now=AC.currentTime;
+    let t=now;while(t<now+.12){t+=-Math.log(1-Math.random())/14;if(t<now+.12)bubble(t);}};   /* about 14 bubbles a second */
+  bubbleTimer=setInterval(tick,110);river=src;
+}
+function setMusic(on){
+  S.music=on;save();updateSoundBtn();
+  if(!on){if(waterBus&&AC)waterBus.gain.setTargetAtTime(0,AC.currentTime,.4);return;}
+  if(!audioInit())return;if(AC.state==='suspended')AC.resume();
+  startRiver();waterBus.gain.setTargetAtTime(.35,AC.currentTime,1.2); /* low volume, about -33 dB */
+}
+function click(){
+  if(!S.sfx||!audioInit())return;if(AC.state==='suspended')AC.resume();const t=AC.currentTime+.005;
+  const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(1500,t);o.frequency.exponentialRampToValueAtTime(700,t+.03);
+  g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.045);o.connect(g);g.connect(fxBus);o.start(t);o.stop(t+.05);
+}
+/* every button clicks */
+document.addEventListener('click',e=>{if(e.target.closest('button'))click();},true);
+const SND_ON='<svg viewBox="0 0 24 24" fill="none" stroke="#2a1e00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const SND_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="#2a1e00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+function updateSoundBtn(){const b=$('mus');if(b){b.innerHTML=S.music?SND_ON:SND_OFF;b.setAttribute('aria-label',S.music?'Turn water sound off':'Turn water sound on');}}
+/* the first tap anywhere starts the water (browsers block sound before that) */
+window.addEventListener('pointerdown',function first(){window.removeEventListener('pointerdown',first,true);if(S.music)setMusic(true);},true);
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume();});
+
+/* ================= body clues: Diagnostic 1, questions 8 to 10 ================= */
+/* where the tension is (mouth and throat, breathing, lips) picks the fluency tools for this person */
+function myCards(){const seen={};return BODY_CARDS.filter(c=>ans(1,c.q).includes(c.a)).filter(c=>seen[c.title]?false:(seen[c.title]=1));}
+function recTools(){const r={};myCards().forEach(c=>c.tools.forEach(t=>{(r[t]=r[t]||[]).push(c.title);}));return r;} /* tool -> reasons */
+
+/* ================= lessons ================= */
+/* each tool is shown on two pages: meet it, then try it */
+function lessonPages(id){
+  const src=LESSON_PAGES[id]||[],out=[],tools=src.filter(p=>p.t==='tool'),parts=src.filter(p=>p.t==='text'||p.t==='steps'||p.t==='pick');
+  let tn=0,pn=0;
+  src.forEach(p=>{
+    if(p.t==='tool'){tn++;const one=tools.length===1;out.push({...p,t:'meet',k:one?'How it works':'Tool '+tn+' of '+tools.length});out.push({...p,t:'try',k:one?'Your turn':'Tool '+tn+' of '+tools.length+' · Your turn'});}
+    else if(p.t==='intro'){out.push({...p,k:'Lesson'});
+      const mine=tools.filter(t=>recTools()[t.name]);if(mine.length)out.push({t:'body',k:'Just for you',best:mine.map(t=>t.name)});}
+    else if(p.t==='toolkit')out.push({...p,k:'Wrap up',tools:tools.map(x=>x.name)});
+    else if(p.t==='challenge')out.push({...p,k:'Your challenge'});
+    else {pn++;out.push({...p,k:(parts.length>1?'Part '+pn+' of '+parts.length:'Lesson')});}
+  });
+  return out;
+}
+const P_=t=>'<p>'+esc(t)+'</p>';
+function pageHTML(id,p){
+  const L=LESSONS[id];
+  if(p.t==='intro')return '<div class="ltitle">'+esc(L.name)+'</div>'+p.body.map(P_).join('');
+  if(p.t==='body'){const cards=myCards().filter(c=>c.tools.some(t=>p.best.includes(t)));
+    return '<div class="ltitle">Why this one is for you</div><p>In Diagnostic 1 you said:</p>'+
+    cards.map(c=>'<div class="lcard"><b>'+esc(c.title)+'</b><p>'+esc(c.what)+'</p></div>').join('')+
+    '<div class="lcard go"><b>Warm up first</b>'+cards.map(c=>'<p>'+esc(c.warmup)+'</p>').join('')+'</div>';}
+  if(p.t==='meet'){return '<div class="ltitle">'+esc(p.name)+(LESSONS[id].tech&&assigned(id)?' <span class="fy">Picked for you</span>':'')+'</div>'+
+    '<div class="lcard"><b>What it does</b>'+P_(p.what)+'</div><div class="lcard"><b>How to do it</b>'+P_(p.how)+'</div>'+(p.tip?'<div class="lcard tip"><b>Tip</b>'+P_(p.tip)+'</div>':'');}
+  if(p.t==='try')return '<div class="ltitle">'+esc(p.name)+'</div>'+
+    '<div class="lcard"><b>Learn it</b><ol>'+p.learn.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></div>'+
+    '<div class="lcard go"><b>Try it on words</b><ul>'+p.tryit.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
+  if(p.t==='toolkit')return '<div class="ltitle">Your toolkit</div>'+TOOLKIT_TEXT.map(P_).join('')+'<div class="chips">'+p.tools.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>';
+  if(p.t==='text')return '<div class="ltitle">'+esc(p.title)+'</div>'+p.body.map(P_).join('');
+  if(p.t==='steps')return '<div class="ltitle">'+esc(p.title)+'</div>'+P_(p.lead)+'<div class="lcard"><ol>'+p.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></div>'+P_(p.after);
+  if(p.t==='pick'){const cur=S[p.key]||[];return '<div class="ltitle">'+esc(p.title)+'</div>'+P_(p.lead)+
+    '<div class="picks">'+p.opts.map((o,i)=>'<button class="opt'+(cur.includes(o)?' sel':'')+'" data-pick="'+i+'">'+esc(o)+'</button>').join('')+'</div><p class="soft">'+esc(p.after)+'</p>';}
+  if(p.t==='challenge'){const picks=S.picks[id]||[];return '<div class="ltitle">'+esc(L.name)+'</div>'+p.body.map(P_).join('')+
+    (picks.length?'<div class="lcard"><b>Picked for you from Diagnostic 4</b><ul>'+picks.map(k=>'<li>'+esc(SCENARIOS[k].text)+'</li>').join('')+'</ul></div>':'')+
+    '<p class="soft">After you finish, your challenges show up on the side stream next to this lesson.</p>';}
+  return '';
+}
+function openLesson(id,at){
+  const L=LESSONS[id],el=$('lesson'),pages=lessonPages(id);sheet.classList.remove('on');
+  const i=Math.max(0,Math.min(pages.length-1,at||0)),p=pages[i],last=i===pages.length-1;
+  el.innerHTML='<div class="top"><button class="x" id="lX" aria-label="Close">✕</button><div class="bar"><i style="width:'+((i+1)/pages.length*100)+'%"></i></div></div>'+
+    '<div class="kick">'+esc(L.name)+' · '+esc(p.k)+'</div>'+
+    '<div class="lesson-body" id="lB">'+pageHTML(id,p)+'</div>'+
+    '<div class="lnav">'+(i>0?'<button class="back" id="lP">Back</button>':'')+'<button class="big" id="lN">'+(last?(S.done[id]?'Done':'Finish lesson'):'Next')+'</button></div>';
   $('lX').onclick=()=>el.classList.remove('on');
-  $('lDone').onclick=()=>{
+  if($('lP'))$('lP').onclick=()=>openLesson(id,i-1);
+  el.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+    const o=p.opts[+b.dataset.pick],cur=S[p.key]=S[p.key]||[];const k=cur.indexOf(o);k<0?cur.push(o):cur.splice(k,1);save();b.classList.toggle('sel',k<0);});
+  $('lN').onclick=()=>{
+    if(!last){openLesson(id,i+1);return;}
     const first=!S.done[id];S.done[id]=true;S.anchor={pond:slotOf(id).n};save();el.classList.remove('on');render();
-    if(first){toast('Lesson done! Its challenges just appeared on the gold stream. Follow the current.');const c=GEO.chal[slotOf(id).n-1];setTimeout(()=>focusOn(c[0],c[1],true),500);}
+    if(first){confetti();toast('Lesson done! Its challenges just appeared on the side stream. Follow the current.');const c=GEO.chal[slotOf(id).n-1];setTimeout(()=>focusOn(c[0],c[1],true),500);}
   };
+  $('lB').scrollTop=0;
   el.classList.add('on');
 }
 
@@ -514,26 +694,126 @@ function openChal(id){
   const row=k=>{const c=logs[k]||0,sc=SCENARIOS[k];return '<div class="row'+(picks.includes(k)?' pk':'')+'"><div class="tx">'+esc(sc.text)+(picks.includes(k)?'<small>Picked for you</small>':'')+'</div><div class="dots">'+[0,1,2].map(i=>'<i class="'+(i<c?'on':'')+'"></i>').join('')+'</div><button data-k="'+k+'"'+(c>=3?' disabled':'')+'>'+(c>=3?'Done':'I did it')+'</button></div>';};
   const l1=Object.keys(SCENARIOS).filter(k=>SCENARIOS[k].level===1).sort((a,b)=>ord(a)-ord(b));
   const l2=Object.keys(SCENARIOS).filter(k=>SCENARIOS[k].level===2).sort((a,b)=>ord(a)-ord(b));
-  el.innerHTML='<div class="top"><button class="x" id="cX" aria-label="Close">✕</button><div style="flex:1;text-align:right;font:800 15px \'Baloo 2\';color:var(--pine)">'+S.points+' pts</div></div>'+
+  el.innerHTML='<div class="top"><button class="x" id="cX" aria-label="Close">✕</button></div>'+
     '<div class="kick">Challenges</div><div class="q">'+esc(L.name)+'</div><p class="qh" style="font-size:16px">'+esc(L.action)+'. Stuttering while you do it still counts. That\'s the whole point.</p>'+
     '<div style="flex:1;overflow:auto">'+
-    '<div class="lv">Level 1 · everyday · 1 point each</div>'+l1.map(row).join('')+
-    '<div class="lv">Level 2 · bigger · 3 points each</div>'+(l2open?l2.map(row).join(''):'<div class="locked-l2">Do 3 Level 1 challenges to open Level 2 ('+l1Count(id)+' of 3).'+(picks.some(k=>SCENARIOS[k].level===2)?' Your picks from Diagnostic 4 are waiting here.':'')+'</div>')+
+    '<div class="lv">Level 1 · everyday</div>'+l1.map(row).join('')+
+    '<div class="lv">Level 2 · bigger</div>'+(l2open?l2.map(row).join(''):'<div class="locked-l2">Do 3 Level 1 challenges to open Level 2 ('+l1Count(id)+' of 3).'+(picks.some(k=>SCENARIOS[k].level===2)?' Your picks from Diagnostic 4 are waiting here.':'')+'</div>')+
     '</div>';
   $('cX').onclick=()=>{el.classList.remove('on');render();};
   el.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.k;S.logs[id]=S.logs[id]||{};if((S.logs[id][k]||0)>=3)return;
     const before=nextTest();
-    S.logs[id][k]=(S.logs[id][k]||0)+1;S.points+=SCENARIOS[k].level===1?1:3;S.anchor={pond:slotOf(id).n};save();confetti();
+    S.logs[id][k]=(S.logs[id][k]||0)+1;S.anchor={pond:slotOf(id).n};save();confetti();
     const after=nextTest();
-    toast(after&&after!==before?'+'+(SCENARIOS[k].level===1?1:3)+' points! Diagnostic '+after+' is open. Follow the current.':'+'+(SCENARIOS[k].level===1?1:3)+' points! Nice work.');
+    toast(after&&after!==before?'Nice work! Diagnostic '+after+' is open. Follow the current.':'Nice work! That one counts.');
     openChal(id);
   });
   el.classList.add('on');
 }
 
+/* ================= Lily Pad Lake: practice sets ================= */
+/* Practice is by technique. Finishing a fluency lesson (Blocking, Repetitions, Prolongations)
+   opens a practice set for each tool it taught. The words come from the sounds this person
+   said feel tricky (Diagnostic 2, question 1). "It changes" or "Not sure" uses Mix it up. */
+const FLUENCY=TECH_ORDER; /* the six technique lessons */
+function mySounds(){const a=ans(2,1);const g=[...new Set(a.map(x=>SOUND_PICK[x]).filter(Boolean))];
+  const real=g.filter(x=>x!=='F');return real.length?real:['F'];}
+function toolInfo(){ /* every tool, the lesson that teaches it, and how to do it */
+  const out=[];FLUENCY.forEach(id=>(LESSON_PAGES[id]||[]).forEach(p=>{if(p.t!=='tool')return;
+    let t=out.find(x=>x.name===p.name);if(!t){t={name:p.name,how:p.how,from:[]};out.push(t);}t.from.push(id);}));return out;}
+function toolState(t){
+  if(t.from.some(id=>S.done[id]))return 'open';                 /* finished its lesson: practice it */
+  if(t.from.some(id=>assigned(id)))return 'soon';                /* prescribed, lesson not done yet */
+  return 'hidden';
+}
+const SETS_PER_TOOL=6;
+function toolItems(tool,n){
+  const kinds=PRACTICE_USE[tool]||['w','p'];
+  const groups=mySounds().map(g=>PRACTICE.find(x=>x.id===g)).filter(Boolean);
+  const out={w:[],p:[],s:[]};
+  kinds.forEach(k=>groups.forEach(g=>{const set=g.sets[n];if(set)out[k].push(...set[k]);}));
+  ['w','p','s'].forEach(k=>out[k]=out[k].slice(0,k==='w'?8:6));
+  return out;
+}
+const pKey=(tool,n)=>tool+'#'+(n+1);
+let prac={view:'home'};
+function openPractice(){prac={view:'home'};sheet.classList.remove('on');$('panel').classList.remove('on');S.anchor={lake:1};save();drawPractice();$('practice').classList.add('on');}
+function closePractice(){$('practice').classList.remove('on');render();}
+function myTools(){return toolInfo().filter(t=>toolState(t)==='open').map(t=>t.name);}
+function drawPractice(){
+  const el=$('practice');
+  const top=back=>'<div class="top"><button class="x" id="pX" aria-label="'+(back?'Back':'Close')+'">'+(back?'‹':'✕')+'</button><div style="flex:1"></div></div>';
+  const soundNames=mySounds().map(g=>PRACTICE.find(x=>x.id===g).name);
+  if(prac.view==='home'){
+    const tools=toolInfo().map(t=>({...t,st:toolState(t)})).filter(t=>t.st!=='hidden');
+    const rec={};FLUENCY.filter(id=>assigned(id)).forEach(id=>rec[LESSONS[id].name]=1);const open=tools.filter(t=>t.st==='open').sort((a,b)=>(rec[b.name]?1:0)-(rec[a.name]?1:0)),soon=tools.filter(t=>t.st==='soon');
+    const card=t=>{const done=Array.from({length:SETS_PER_TOOL},(_,n)=>S.prac[pKey(t.name,n)]).filter(Boolean).length;
+      return '<button class="pad'+(rec[t.name]?' fy':'')+'" data-tool="'+esc(t.name)+'"><span class="lp"></span><span class="tx"><b>'+esc(t.name)+'</b><small>'+(rec[t.name]?'Prescribed for you in Diagnostic 1':esc(t.how))+'</small></span>'+(rec[t.name]?'<span class="tag">For you</span>':'')+'<span class="ct">'+done+' of '+SETS_PER_TOOL+'</span></button>';};
+    el.innerHTML=top(false)+'<div class="kick">Lily Pad Lake</div><div class="q" style="font-size:30px">Practice</div>'+
+      '<div class="lesson-body"><div class="lcard tip"><b>Before you start</b><p>'+esc(PRACTICE_INTRO.replace(/^Before you start:\s*(.)/,(m,c)=>c.toUpperCase()))+'</p></div>'+
+      '<p class="soft">Your words use the sounds you said feel tricky: <b>'+esc(soundNames.join(', '))+'</b>.'+(S.testsDone.includes(2)?'':' Take Diagnostic 2 to pick your sounds.')+'</p>'+
+      '<div class="lv">Practice your tools</div>'+
+      (open.length?open.map(card).join(''):'<p class="soft">Finish a technique lesson on your river, like Easy onset, and its practice sets show up here.</p>')+
+      (soon.length?'<div class="lv">Coming up</div>'+soon.map(t=>'<div class="pad soon"><span class="lp"></span><span class="tx"><b>'+esc(t.name)+'</b><small>Opens when you finish the '+esc(t.from.filter(id=>assigned(id)).map(id=>LESSONS[id].name).join(' or '))+' lesson</small></span></div>').join(''):'')+
+      '<div class="lv">Your own words</div>'+
+      '<button class="pad me" data-me="hard"><span class="lp"></span><span class="tx"><b>My hard words</b><small>Add words or sentences you stuttered on and practice them again</small></span><span class="ct">'+S.hard.length+'</span></button>'+
+      '</div>';
+    el.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{prac={view:'tool',tool:b.dataset.tool};drawPractice();});
+    el.querySelector('[data-me="hard"]').onclick=()=>{prac={view:'hard'};drawPractice();};
+    $('pX').onclick=closePractice;return;
+  }
+  if(prac.view==='tool'){
+    const t=toolInfo().find(x=>x.name===prac.tool);
+    el.innerHTML=top(true)+'<div class="kick">Lily Pad Lake · Practice</div><div class="q" style="font-size:30px">'+esc(t.name)+'</div>'+
+      '<div class="lesson-body">'+myCards().filter(c=>c.tools.includes(t.name)).map(c=>'<div class="lcard go"><b>Warm up first · '+esc(c.title)+'</b><p>'+esc(c.warmup)+'</p></div>').join('')+'<div class="lcard tip"><b>How to do it</b><p>'+esc(t.how)+'</p></div>'+
+      '<p class="soft">Sets start short and get a little longer as you go.</p>'+
+      Array.from({length:SETS_PER_TOOL},(_,n)=>{const c=S.prac[pKey(t.name,n)]||0,it=toolItems(t.name,n),first=it.w[0]||it.p[0]||it.s[0]||'';
+        return '<button class="pad set'+(c?' did':'')+'" data-n="'+n+'"><span class="num">'+(c?'✓':n+1)+'</span><span class="tx"><b>Set '+(n+1)+'</b><small>'+esc(first)+'…</small></span>'+(c?'<span class="ct">'+c+'×</span>':'')+'</button>';}).join('')+'</div>';
+    el.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{prac={view:'set',tool:t.name,n:+b.dataset.n,ticks:{}};drawPractice();});
+    $('pX').onclick=()=>{prac={view:'home'};drawPractice();};return;
+  }
+  if(prac.view==='set'||prac.view==='hardset'){
+    const isHard=prac.view==='hardset',t=isHard?null:toolInfo().find(x=>x.name===prac.tool);
+    const it=isHard?{w:[],p:S.hard.slice(),s:[]}:toolItems(t.name,prac.n);
+    const all=[].concat(it.w,it.p,it.s),ticked=Object.keys(prac.ticks).length;
+    let idx=0;const sec=(label,list)=>list.length?'<div class="lv">'+label+'</div>'+list.map(x=>{const i=idx++;return '<button class="row word'+(prac.ticks[i]?' on':'')+'" data-i="'+i+'"><span class="tx">'+esc(x)+'</span><span class="tick">'+(prac.ticks[i]?'✓':'')+'</span></button>';}).join(''):'';
+    const tools=myTools();
+    el.innerHTML=top(true)+'<div class="kick">'+(isHard?'My hard words':esc(t.name)+' · Set '+(prac.n+1))+'</div>'+
+      '<div class="lesson-body">'+
+      (isHard?(tools.length?'<div class="lcard tip"><b>Your toolkit</b><p>Pick any tool you like and use it on each one.</p><div class="chips">'+tools.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div></div>':'<div class="lcard tip"><b>Your toolkit</b><p>Say each one out loud, slowly and calmly. Bumps are okay.</p></div>')
+             :'<div class="lcard tip"><b>Remember: '+esc(t.name)+'</b><p>'+esc(t.how)+'</p></div>')+
+      '<p class="soft">Say each one out loud and tap it when you\'re done. Bumps are okay.</p>'+
+      sec(isHard?'Your words':'Words',isHard?it.p:it.w)+(isHard?'':sec('Phrases',it.p)+sec('Sentences',it.s))+
+      '</div><div class="foot"><button class="big" id="pDone"'+(ticked?'':' disabled')+'>'+(ticked>=all.length?'Set done!':'I practiced this set ('+ticked+' of '+all.length+')')+'</button></div>';
+    el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=b.dataset.i;if(prac.ticks[i])delete prac.ticks[i];else{prac.ticks[i]=1;}drawPractice();});
+    $('pDone').onclick=()=>{const k=isHard?'hard':pKey(t.name,prac.n);S.prac[k]=(S.prac[k]||0)+1;save();confetti();
+      toast(isHard?'Nice practice!':'Set '+(prac.n+1)+' done. Nice practice!');prac=isHard?{view:'hard'}:{view:'tool',tool:t.name};drawPractice();};
+    $('pX').onclick=()=>{prac=isHard?{view:'hard'}:{view:'tool',tool:t.name};drawPractice();};return;
+  }
+  if(prac.view==='hard'){
+    el.innerHTML=top(true)+'<div class="kick">Lily Pad Lake</div><div class="q" style="font-size:30px">My hard words</div>'+
+      '<p class="qh">Add a word or sentence you stuttered on. Then practice it again with a tool from your toolkit.</p>'+
+      '<div class="addrow"><input id="hIn" class="hin" maxlength="80" placeholder="Type a word or sentence" autocomplete="off"><button id="hAdd">Add</button></div>'+
+      '<div class="lesson-body">'+(S.hard.length?S.hard.map((w,i)=>'<div class="row"><div class="tx">'+esc(w)+'</div><button class="mini del" data-del="'+i+'" aria-label="Remove">✕</button></div>').join(''):'<p class="soft">Nothing here yet.</p>')+'</div>'+
+      '<div class="foot"><button class="big" id="hGo"'+(S.hard.length?'':' disabled')+'>Practice my words</button></div>';
+    const add=()=>{const v=$('hIn').value.trim();if(!v)return;S.hard.push(v);save();drawPractice();setTimeout(()=>$('hIn')&&$('hIn').focus(),0);};
+    $('hAdd').onclick=add;$('hIn').onkeydown=e=>{if(e.key==='Enter')add();};
+    el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.hard.splice(+b.dataset.del,1);save();drawPractice();});
+    $('hGo').onclick=()=>{prac={view:'hardset',ticks:{}};drawPractice();};
+    $('pX').onclick=()=>{prac={view:'home'};drawPractice();};return;
+  }
+}
+
 /* ================= start ================= */
+if(needTech&&S.testsDone.includes(1)){assignFor(1);save();}
 if(S.onboarded)openMap(false);else show('o1');
 }</script>
+<script>
+/* lets the app install on a computer or phone and open offline */
+if ('serviceWorker' in navigator && location.protocol === 'https:') { /* only on the real site, so edits show right away while testing in VS Code */
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
 </body>
 </html>
